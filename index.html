@@ -3,29 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Blog · meruw</title>
-  <meta name="description" content="Notes on building things with AI: forecasting bots, automation and what actually happens in production.">
-  <link rel="stylesheet" href="style.css?v=2">
+  <title>Writing · meruw</title>
+  <meta name="description" content="Working notes on building and measuring AI systems in production.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div class="wrap">
     <header class="site">
-      <a href="/">meruw</a>
+      <a class="name" href="/">meruw</a>
       <nav>
-        <a href="./">Blog</a>
+        <a href="./">Writing</a>
         <a href="https://github.com/meruw">GitHub</a>
       </nav>
     </header>
 
-    <h1>Blog</h1>
-    <ul class="posts">
+    <h1>Writing</h1>
+    <p class="dek">Working notes on building and measuring AI systems in production.</p>
+
+    <ul class="entries">
       <li>
-        <span class="date">November 30, 2026</span>
-        <a href="all-claude-forecasting-bot/">Building an all-Claude forecasting bot for the Metaculus FutureEval tournament</a>
+        <span class="date">Nov 30, 2026</span>
+        <div>
+          <a href="all-claude-forecasting-bot/">An all-Claude forecasting bot for Metaculus FutureEval</a>
+          <p>Architecture, measured cost per forecast, and three failure modes from the first live runs.</p>
+        </div>
       </li>
     </ul>
 
-    <footer class="site"><a href="/">meruw.dev</a></footer>
+    <footer class="site">
+      <span>meruw.dev</span>
+      <a href="/">Home</a>
+    </footer>
   </div>
 </body>
 </html>

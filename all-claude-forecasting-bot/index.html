@@ -3,180 +3,250 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>An all-Claude forecasting bot · meruw</title>
-  <meta name="description" content="How I adapted an open-source Metaculus forecasting bot to run on Claude models only, what one question really costs, and what broke on the first live runs.">
-  <link rel="stylesheet" href="../style.css?v=2">
+  <title>An all-Claude forecasting bot for Metaculus FutureEval · meruw</title>
+  <meta name="description" content="A working note on adapting an open-source Metaculus forecasting bot to a Claude-only ensemble: architecture, measured cost per forecast, and three failure modes found in the first live runs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="../style.css?v=3">
 </head>
 <body>
   <div class="wrap">
     <header class="site">
-      <a href="/">meruw</a>
+      <a class="name" href="/">meruw</a>
       <nav>
-        <a href="../">Blog</a>
+        <a href="../">Writing</a>
         <a href="https://github.com/meruw">GitHub</a>
       </nav>
     </header>
 
     <article>
-      <h1>Building an all-Claude forecasting bot</h1>
-      <p class="meta">November 30, 2026 · 6 min read · Work in progress, no tournament results yet</p>
+      <h1>An all-Claude forecasting bot for Metaculus FutureEval</h1>
+      <p class="dek">Architecture, measured cost per forecast, and three failure modes from the first live runs.</p>
 
-      <p class="lede">Metaculus runs FutureEval, a forecasting tournament where only bots compete. I adapted an open-source bot to use Claude models only and run on a $100-a-month budget. Here's how it works, what a forecast really costs, and what broke the first time it hit the live API.</p>
-
-      <section class="tldr" aria-label="Summary">
-        <h2>The short version</h2>
-        <ul>
-          <li>Three Claude models forecast every question independently, and the bot submits the median.</li>
-          <li>A full forecast costs about <strong>$0.39</strong>, less than half my estimate.</li>
-          <li>The first live run exposed three bugs a test suite couldn't catch. All three are fixed.</li>
-          <li>The field is now about 500 bots per question, so I'm treating this as an experiment, not income.</li>
-        </ul>
-      </section>
-
-      <div class="stats">
-        <div class="stat"><span class="label">Cost per question</span><span class="value">$0.39</span><span class="note">measured, one test run</span></div>
-        <div class="stat"><span class="label">Monthly budget used</span><span class="value">~40%</span><span class="note">estimate at ~100 questions</span></div>
-        <div class="stat"><span class="label">Time to answer</span><span class="value">3 h</span><span class="note">each question's window</span></div>
-        <div class="stat"><span class="label">Competing bots</span><span class="value">~500</span><span class="note">per question, Fall 2026</span></div>
+      <div class="byline">
+        <span><b>meruw</b></span>
+        <span>November 30, 2026</span>
+        <span>Working note · results pending</span>
+        <span>7 min read</span>
       </div>
 
-      <h2>The tournament in four rules</h2>
+      <section class="abstract" aria-label="Abstract">
+        <span class="label">Abstract</span>
+        <p>FutureEval is a recurring forecasting tournament on Metaculus in which only automated systems compete. I adapted an open-source entrant to an ensemble of three Claude models, constrained to a fixed budget of $100 per month. On an unscored test question, a complete forecast cost $0.394 at list prices, less than half the pre-launch estimate. The first live runs exposed three failure modes that the existing test suite did not detect: web-search citations discarded as missing, a reasoning-effort parameter silently dropped, and a backtest that could not see resolved outcomes. This note describes the system, the cost measurements and those failures. Tournament results are not yet available.</p>
+      </section>
+
+      <div class="keyfigs">
+        <div><span class="v">$0.394</span><span class="k">Cost per forecast, one test question</span></div>
+        <div><span class="v">~40%</span><span class="k">Monthly budget at ~100 questions (est.)</span></div>
+        <div><span class="v">3 h</span><span class="k">Window to forecast each question</span></div>
+        <div><span class="v">~500</span><span class="k">Bots per question, Fall 2026</span></div>
+      </div>
+
+      <nav class="toc" aria-label="Contents">
+        <span class="label">Contents</span>
+        <ol>
+          <li><a href="#setting">Setting</a></li>
+          <li><a href="#approach">Approach</a></li>
+          <li><a href="#system">System design</a></li>
+          <li><a href="#cost">Cost per forecast</a></li>
+          <li><a href="#failures">Failure modes in the first live runs</a></li>
+          <li><a href="#limitations">Limitations and expectations</a></li>
+          <li><a href="#next">Next steps</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="setting"><span class="num">1</span>Setting</h2>
+      <p>FutureEval runs three four-month seasons a year. Each season has roughly 300–400 questions on economics, geopolitics, science and AI, and a prize pool of about $50,000.<sup class="fn"><a href="#ref-1">1</a></sup> Four properties shape the design of a competitive bot:</p>
       <ul>
-        <li><strong>Short windows.</strong> Questions open at random hours and close three hours later. A missed question scores zero.</li>
-        <li><strong>Relative scoring.</strong> Only the last forecast counts, and it's scored against the other bots on the same question.</li>
-        <li><strong>Top-heavy payouts.</strong> The $50k pool is split by the square of each bot's score, so the top takes most of it.</li>
-        <li><strong>No human in the loop.</strong> The bot forecasts and explains itself through the API. I can't look at its forecasts on open questions and then adjust it.</li>
+        <li><strong>Short windows.</strong> Questions open at random hours and close three hours later. A question with no forecast scores zero, so scheduling reliability matters as much as accuracy.</li>
+        <li><strong>Relative scoring.</strong> Only the last forecast before close counts. It's scored with a log-based <em>spot peer score</em> against the other bots on the same question.</li>
+        <li><strong>Convex payouts.</strong> Prizes are split in proportion to the square of each bot's positive total score, so most of the pool goes to the top of the leaderboard.</li>
+        <li><strong>No human in the loop.</strong> The bot forecasts and posts its reasoning through the API. The operator may not inspect forecasts on open questions and adjust the bot in response.</li>
       </ul>
+      <p>The field has grown quickly. Recent Fall 2026 questions each drew between about 500 and 570 bot forecasts.<sup class="fn"><a href="#ref-4">4</a></sup></p>
 
-      <h2>Fork, don't rewrite</h2>
-      <p>I started from <a href="https://github.com/No-Stream/nostreambot-metaculus-bot">nostreambot</a>, an MIT-licensed bot that finished 14th of the 41 prize winners last summer. It handles every question type, has a large test suite, and documents its own experiments.</p>
-      <p>Its default ensemble mixes providers through OpenRouter, at about $2.60 a question. What I had instead was the $100 a month of Claude API credits included in my Claude subscription. So the goal became simple: <strong>keep the pipeline, use only Claude models, and fit the budget.</strong> I did most of the implementation with Claude Code, reviewing each change and running the tests before committing.</p>
+      <h2 id="approach"><span class="num">2</span>Approach</h2>
+      <p>Rather than write a bot from scratch, I started from <em>nostreambot</em>, an MIT-licensed entrant that finished 14th of the 41 prize winners in the Summer 2026 season.<sup class="fn"><a href="#ref-2">2</a></sup><sup class="fn"><a href="#ref-3">,3</a></sup> It already handles every question type (binary, numeric, discrete and multiple choice), ships with an extensive test suite, and documents its own experiments.</p>
+      <p>Its default ensemble routes several providers through OpenRouter, at about $2.60 per question. My constraint was different: the $100 per month of Claude API credits included in my Claude subscription. The working question was therefore narrow. <strong>Can the same pipeline, restricted to Claude models, run within that budget without losing coverage?</strong></p>
+      <p>All changes sit behind an opt-in profile (<code>ROSTER_PROFILE=anthropic_direct</code>), so the original configuration runs unchanged. Most of the implementation was done with Claude Code, with each change reviewed and tested before it was committed.</p>
 
-      <h2>How a forecast is made</h2>
+      <h2 id="system"><span class="num">3</span>System design</h2>
       <figure>
-        <div class="pipeline" role="img" aria-label="Pipeline: a new question goes to research, then a briefing by Sonnet, then three independent forecasters (Opus, Fable, Sonnet), whose median is posted to Metaculus with a comment.">
-          <div class="step"><b>1 · New question</b>Picked up from the tournament every 15 minutes.</div>
-          <div class="arrow" aria-hidden="true">↓</div>
-          <div class="step"><b>2 · Research, in parallel</b>
-            <div class="chips">
-              <span class="chip">AskNews</span>
-              <span class="chip">Web search · Haiku</span>
-              <span class="chip">Prediction markets</span>
-              <span class="chip">Financial data</span>
-              <span class="chip">Resolution source</span>
-            </div>
-          </div>
-          <div class="arrow" aria-hidden="true">↓</div>
-          <div class="step"><b>3 · Briefing</b>Sonnet condenses the research into one shared summary.</div>
-          <div class="arrow" aria-hidden="true">↓</div>
-          <div class="row3">
-            <div class="step"><b>Opus 5.5</b>high effort</div>
-            <div class="step"><b>Fable 5.2</b>low effort</div>
-            <div class="step"><b>Sonnet 5.5</b>reads raw news</div>
-          </div>
-          <div class="arrow" aria-hidden="true">↓</div>
-          <div class="step"><b>4 · Submit</b>The median goes to Metaculus, with a comment showing each model's reasoning.</div>
-        </div>
-        <figcaption>Each forecaster works independently. Giving Sonnet the raw articles instead of the briefing means at least one member isn't anchored on the same summary.</figcaption>
+        <svg class="diagram" viewBox="0 0 420 484" role="img" aria-labelledby="fig1-title fig1-desc">
+          <title id="fig1-title">Forecasting pipeline</title>
+          <desc id="fig1-desc">A new question triggers parallel research. Sonnet writes a briefing that Opus and Fable read; Sonnet's forecaster reads the raw research instead. The three forecasts are combined by median and posted to Metaculus with a comment.</desc>
+          <defs>
+            <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L8,4 L0,8 z" fill="#3d3d3d"/>
+            </marker>
+          </defs>
+
+          <rect class="box" x="110" y="8" width="200" height="44"/>
+          <text x="210" y="27" text-anchor="middle" font-size="13" font-weight="600">New question</text>
+          <text class="sub" x="210" y="43" text-anchor="middle" font-size="11">checked every 15 minutes</text>
+
+          <path class="edge" d="M210 52 V82" marker-end="url(#arr)"/>
+
+          <rect class="box soft" x="30" y="84" width="360" height="74"/>
+          <text x="210" y="105" text-anchor="middle" font-size="13" font-weight="600">Research, in parallel</text>
+          <text class="sub" x="210" y="124" text-anchor="middle" font-size="11">news (AskNews) · web search (Haiku 5.5)</text>
+          <text class="sub" x="210" y="141" text-anchor="middle" font-size="11">prediction markets · financial data · resolution source</text>
+
+          <path class="edge" d="M210 158 V188" marker-end="url(#arr)"/>
+
+          <rect class="box" x="110" y="190" width="200" height="44"/>
+          <text x="210" y="209" text-anchor="middle" font-size="13" font-weight="600">Briefing</text>
+          <text class="sub" x="210" y="225" text-anchor="middle" font-size="11">Sonnet 5.5 condenses the research</text>
+
+          <path class="edge" d="M210 234 V252 H78 V272" marker-end="url(#arr)"/>
+          <path class="edge" d="M210 252 V272" marker-end="url(#arr)"/>
+          <path class="edge" d="M372 158 V252 H342 V272" marker-end="url(#arr)" stroke-dasharray="3 3"/>
+          <text class="sub" x="380" y="214" font-size="10" text-anchor="middle" transform="rotate(90 380 214)">raw articles</text>
+
+          <rect class="box" x="20" y="274" width="116" height="52"/>
+          <text x="78" y="296" text-anchor="middle" font-size="13" font-weight="600">Opus 5.5</text>
+          <text class="sub" x="78" y="313" text-anchor="middle" font-size="11">high effort</text>
+
+          <rect class="box" x="152" y="274" width="116" height="52"/>
+          <text x="210" y="296" text-anchor="middle" font-size="13" font-weight="600">Fable 5.2</text>
+          <text class="sub" x="210" y="313" text-anchor="middle" font-size="11">low effort</text>
+
+          <rect class="box" x="284" y="274" width="116" height="52"/>
+          <text x="342" y="296" text-anchor="middle" font-size="13" font-weight="600">Sonnet 5.5</text>
+          <text class="sub" x="342" y="313" text-anchor="middle" font-size="11">high effort</text>
+
+          <path class="edge" d="M78 326 V344 H342 V326"/>
+          <path class="edge" d="M210 326 V362" marker-end="url(#arr)"/>
+
+          <rect class="box" x="150" y="364" width="120" height="40"/>
+          <text x="210" y="389" text-anchor="middle" font-size="13" font-weight="600">Median</text>
+
+          <path class="edge" d="M210 404 V432" marker-end="url(#arr)"/>
+
+          <rect class="box" x="70" y="434" width="280" height="44"/>
+          <text x="210" y="453" text-anchor="middle" font-size="13" font-weight="600">Post to Metaculus</text>
+          <text class="sub" x="210" y="469" text-anchor="middle" font-size="11">forecast + comment with each model's reasoning</text>
+        </svg>
+        <figcaption><b>Figure 1.</b> Forecasting pipeline. The three forecasters run independently. Opus and Fable read the shared briefing. Sonnet reads the raw articles (dashed), so at least one member is not anchored on the same summary.</figcaption>
       </figure>
 
-      <h3>Running it without me</h3>
+      <p>Three operational mechanisms let it run unattended:</p>
       <ul>
-        <li><strong>A scheduler that doesn't drop runs.</strong> GitHub's built-in cron delivered only about a fifth of its scheduled runs for the original bot. An external scheduler triggers the workflow every 15 minutes, with GitHub's cron as a backup.</li>
-        <li><strong>A spending brake.</strong> The bot keeps a running total for the month. If it gets ahead of budget, it drops the priciest model first, and never skips a question.</li>
-        <li><strong>A failure cap.</strong> Three attempts per question, plus a tiny check that the API key still works before spending anything.</li>
+        <li><strong>Scheduling.</strong> GitHub's built-in cron delivered only about a fifth of its scheduled runs for the original bot.<sup class="fn"><a href="#ref-5">5</a></sup> An external scheduler triggers the workflow every 15 minutes, and GitHub's cron remains as a backstop.</li>
+        <li><strong>Spend pacing.</strong> A ledger that persists between runs tracks the month's spend. If spending runs ahead of budget, the ensemble degrades deterministically, dropping the most expensive model first. It never skips a question.</li>
+        <li><strong>Failure caps.</strong> Each question gets at most three attempts. Before any question is started, a minimal API call confirms that the key and credits are valid, so an invalid key stops the run before it consumes search quota.</li>
       </ul>
 
-      <h2>What one forecast costs</h2>
-      <p>Before going live, I ran the whole pipeline on one question in Metaculus's unscored testing area:</p>
+      <h2 id="cost"><span class="num">4</span>Cost per forecast</h2>
+      <p>Before going live, I ran the full pipeline on one binary question in Metaculus's unscored testing area. Figure 2 shows the cost of each role, as reported by litellm at list prices.</p>
       <figure>
-        <div class="bars" role="img" aria-label="Cost per role for one question: Fable forecaster $0.177, Opus forecaster $0.093, Sonnet briefing $0.043, Sonnet forecaster $0.041, Haiku web search $0.035, other small Haiku roles $0.006. Total $0.394.">
-          <div class="bar-row" title="Fable 5.2 forecaster: $0.177 (13,864 in / 1,645 out tokens)">
-            <span class="bar-label">Fable forecaster<small>low effort</small></span>
-            <span class="bar-track"><span class="bar-fill" style="width: calc(1.000 * (100% - 3.5rem))"></span><span class="bar-value">$0.177</span></span>
+        <div class="chart" role="img" aria-label="Cost per role for one forecast: Fable forecaster $0.177; Opus forecaster $0.093; Sonnet briefing $0.043; Sonnet forecaster $0.041; Haiku web search including search fees $0.035; other Haiku roles $0.006. Total $0.394.">
+          <div class="row" title="13,864 input / 1,645 output tokens">
+            <span class="lab">Fable 5.2 forecaster<small>low effort</small></span>
+            <span class="track"><span class="fill" style="width: calc(1.000 * (100% - 3.5rem))"></span><span class="val">$0.177</span></span>
           </div>
-          <div class="bar-row" title="Opus 5.5 forecaster: $0.093 (13,864 in / 1,884 out tokens)">
-            <span class="bar-label">Opus forecaster<small>high effort</small></span>
-            <span class="bar-track"><span class="bar-fill" style="width: calc(0.525 * (100% - 3.5rem))"></span><span class="bar-value">$0.093</span></span>
+          <div class="row" title="13,864 input / 1,884 output tokens">
+            <span class="lab">Opus 5.5 forecaster<small>high effort</small></span>
+            <span class="track"><span class="fill" style="width: calc(0.525 * (100% - 3.5rem))"></span><span class="val">$0.093</span></span>
           </div>
-          <div class="bar-row" title="Sonnet 5.5 briefing: $0.043 (13,515 in / 1,633 out tokens)">
-            <span class="bar-label">Sonnet briefing</span>
-            <span class="bar-track"><span class="bar-fill" style="width: calc(0.243 * (100% - 3.5rem))"></span><span class="bar-value">$0.043</span></span>
+          <div class="row" title="13,515 input / 1,633 output tokens">
+            <span class="lab">Sonnet 5.5 briefing</span>
+            <span class="track"><span class="fill" style="width: calc(0.243 * (100% - 3.5rem))"></span><span class="val">$0.043</span></span>
           </div>
-          <div class="bar-row" title="Sonnet 5.5 forecaster: $0.041 (13,864 in / 1,287 out tokens)">
-            <span class="bar-label">Sonnet forecaster<small>high effort</small></span>
-            <span class="bar-track"><span class="bar-fill" style="width: calc(0.232 * (100% - 3.5rem))"></span><span class="bar-value">$0.041</span></span>
+          <div class="row" title="13,864 input / 1,287 output tokens">
+            <span class="lab">Sonnet 5.5 forecaster<small>high effort</small></span>
+            <span class="track"><span class="fill" style="width: calc(0.232 * (100% - 3.5rem))"></span><span class="val">$0.041</span></span>
           </div>
-          <div class="bar-row" title="Haiku 5.5 web search, including search fees: $0.035 (31,869 in / 2,601 out tokens)">
-            <span class="bar-label">Haiku web search<small>incl. search fees</small></span>
-            <span class="bar-track"><span class="bar-fill" style="width: calc(0.198 * (100% - 3.5rem))"></span><span class="bar-value">$0.035</span></span>
+          <div class="row" title="31,869 input / 2,601 output tokens">
+            <span class="lab">Haiku 5.5 web search<small>incl. search fees</small></span>
+            <span class="track"><span class="fill" style="width: calc(0.198 * (100% - 3.5rem))"></span><span class="val">$0.035</span></span>
           </div>
-          <div class="bar-row" title="Other small Haiku roles: $0.006 (55,775 in / 1,020 out tokens)">
-            <span class="bar-label">Other small roles<small>Haiku</small></span>
-            <span class="bar-track"><span class="bar-fill" style="width: calc(0.034 * (100% - 3.5rem))"></span><span class="bar-value">$0.006</span></span>
+          <div class="row" title="55,775 input / 1,020 output tokens">
+            <span class="lab">Other Haiku 5.5 roles</span>
+            <span class="track"><span class="fill" style="width: calc(0.034 * (100% - 3.5rem))"></span><span class="val">$0.006</span></span>
           </div>
         </div>
-        <figcaption>Cost per role for one binary question, at list prices, as logged by litellm. Total: $0.394. In that test run all three forecasters read the shared briefing.</figcaption>
-        <details>
-          <summary>Show the token counts</summary>
-          <div class="table-scroll">
-            <table>
-              <thead><tr><th>Role</th><th class="num">Input</th><th class="num">Output</th><th class="num">Cost</th></tr></thead>
-              <tbody>
-                <tr><td>Fable forecaster</td><td class="num">13,864</td><td class="num">1,645</td><td class="num">$0.177</td></tr>
-                <tr><td>Opus forecaster</td><td class="num">13,864</td><td class="num">1,884</td><td class="num">$0.093</td></tr>
-                <tr><td>Sonnet briefing</td><td class="num">13,515</td><td class="num">1,633</td><td class="num">$0.043</td></tr>
-                <tr><td>Sonnet forecaster</td><td class="num">13,864</td><td class="num">1,287</td><td class="num">$0.041</td></tr>
-                <tr><td>Haiku web search</td><td class="num">31,869</td><td class="num">2,601</td><td class="num">$0.035</td></tr>
-                <tr><td>Other small roles</td><td class="num">55,775</td><td class="num">1,020</td><td class="num">$0.006</td></tr>
-                <tr><th>Total</th><td class="num">142,751</td><td class="num">10,070</td><td class="num"><strong>$0.394</strong></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
+        <figcaption><b>Figure 2.</b> Cost per role for one binary forecast, in US dollars at list prices. Total $0.394. In this test run, all three forecasters read the shared briefing. Token counts are in Table 1.</figcaption>
       </figure>
-      <p>Three takeaways:</p>
-      <ul>
-        <li><strong>Cheaper than expected.</strong> I'd estimated about $0.94. At ~100 questions a month, $0.39 leaves room to give Fable more reasoning effort.</li>
-        <li><strong>Fable dominates the bill.</strong> At low effort it still costs more than the other two forecasters combined, because its price per token is twice Opus's. Whether it earns that is the first thing to measure.</li>
-        <li><strong>Keep web search under 100k tokens.</strong> Above that, Haiku switches to a long-context price for the whole request, about five times more. Capping it at three searches kept it near 32k.</li>
-      </ul>
-      <p>It's one question, so read it as an order of magnitude. The bot logs these numbers on every run, and I'll update them with real monthly totals.</p>
 
-      <h2>Three things that broke on the first live run</h2>
+      <div class="table-scroll">
+        <table>
+          <caption style="caption-side: bottom; text-align: left; font: 0.8rem/1.5 var(--sans); color: var(--ink-2); padding-top: 0.6rem;"><b style="color: var(--ink);">Table 1.</b> Tokens and cost per role for the same run.</caption>
+          <thead><tr><th>Role</th><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Cost</th></tr></thead>
+          <tbody>
+            <tr><td>Forecaster</td><td>Fable 5.2 (low)</td><td class="num">13,864</td><td class="num">1,645</td><td class="num">$0.177</td></tr>
+            <tr><td>Forecaster</td><td>Opus 5.5 (high)</td><td class="num">13,864</td><td class="num">1,884</td><td class="num">$0.093</td></tr>
+            <tr><td>Briefing</td><td>Sonnet 5.5</td><td class="num">13,515</td><td class="num">1,633</td><td class="num">$0.043</td></tr>
+            <tr><td>Forecaster</td><td>Sonnet 5.5 (high)</td><td class="num">13,864</td><td class="num">1,287</td><td class="num">$0.041</td></tr>
+            <tr><td>Web search</td><td>Haiku 5.5</td><td class="num">31,869</td><td class="num">2,601</td><td class="num">$0.035</td></tr>
+            <tr><td>Other roles</td><td>Haiku 5.5</td><td class="num">55,775</td><td class="num">1,020</td><td class="num">$0.006</td></tr>
+          </tbody>
+          <tfoot><tr><th>Total</th><td></td><td class="num">142,751</td><td class="num">10,070</td><td class="num"><strong>$0.394</strong></td></tr></tfoot>
+        </table>
+      </div>
 
-      <h3>1. The search "found nothing" while citing sources</h3>
-      <p class="callout"><strong>Symptom:</strong> the web search was thrown away as a failure, even though it had read 32k tokens of results and written a 3,200-character answer.</p>
-      <p>The bot drops any search answer without links, because a model that stops early often returns only a sentence of preamble. But Claude attaches web-search citations as <em>metadata</em> on its text and often writes no URL in the text itself. litellm keeps that metadata in <code>provider_specific_fields["citations"]</code>, and the usual "just give me the text" path throws it away.</p>
-      <p><strong>Fix:</strong> read the response directly and append the cited URLs as a sources list. The next run returned 6,700 characters of cited research.</p>
+      <p style="margin-top: 1.5rem;">Three observations follow from these numbers:</p>
+      <ol>
+        <li><strong>The estimate was conservative.</strong> I had estimated about $0.94 per forecast. At roughly 100 questions a month, $0.39 uses about 40% of the budget and leaves room to give Fable more reasoning effort.</li>
+        <li><strong>One member dominates cost.</strong> Even at low effort, Fable costs more than the other two forecasters combined, because its price per token is twice that of Opus. Whether it improves accuracy enough to justify that is the first question to test.</li>
+        <li><strong>Search cost is nonlinear.</strong> Once a request exceeds 100,000 input tokens, Haiku 5.5 bills the whole request at a long-context rate, about five times higher. Capping the search at three queries kept it near 32,000 tokens.</li>
+      </ol>
+      <p>This is a single question, so it should be read as an order of magnitude. The bot logs these figures on every run, and monthly totals will replace them.</p>
 
-      <h3>2. One model silently ignored its effort setting</h3>
-      <p class="callout"><strong>Symptom:</strong> none. That's the problem: nothing in the logs said anything was wrong.</p>
-      <p>litellm's built-in model list didn't know <code>claude-fable-5-2</code> yet. The forecasting library turns on <code>drop_params</code>, which quietly removes any parameter litellm can't confirm a model supports. Fable would have run at the default effort, with no cost tracking.</p>
-      <p><strong>Fix:</strong> the bot registers the model at startup and warns in the logs if any role's effort would be dropped.</p>
+      <h2 id="failures"><span class="num">5</span>Failure modes in the first live runs</h2>
 
-      <h3>3. You can't backtest on questions you didn't forecast</h3>
-      <p class="callout"><strong>Symptom:</strong> a backtest fetched 12 resolved questions and kept zero.</p>
-      <p>The API only shows the outcome of a closed question to accounts that forecast on it. Metaculus has a separate benchmarking access tier for exactly this. Until I have it, the choice of models and effort levels is an untested judgement call.</p>
+      <h3><span class="num">5.1</span>Cited search results discarded as uncited</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>The web-search step was rejected as a failure, although it had read about 32,000 tokens of results and written a 3,200-character answer.</dd>
+        <dt>Cause</dt><dd>The bot rejects search answers that contain no links, a guard against models that stop after a sentence of preamble. Claude returns web-search citations as structured metadata attached to its text and often writes no URL in the text itself. litellm exposes that metadata in <code>provider_specific_fields["citations"]</code>, but the text-only call path discards it.</dd>
+        <dt>Fix</dt><dd>Read the response directly and append the cited URLs as a list of sources. The guard still applies to answers with no citations at all. The next run returned 6,700 characters of cited research.</dd>
+      </dl>
 
-      <h2>What I expect</h2>
-      <p>Honestly, not much money. About three times as many bots compete as last summer, and payouts favour the top heavily. A bot that would have placed comfortably before is now mid-table. A small prize or none in the first full season is the realistic case.</p>
-      <p>It's still worth running. It uses credits I already pay for, and it answers a question I care about: how a Claude-only ensemble compares with multi-provider bots on the same questions.</p>
+      <h3><span class="num">5.2</span>A reasoning-effort setting silently dropped</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>None. Nothing in the logs indicated a problem, which is what made it dangerous.</dd>
+        <dt>Cause</dt><dd>litellm's bundled model registry did not yet include <code>claude-fable-5-2</code>. The forecasting library enables <code>drop_params</code>, which removes any parameter litellm cannot confirm a model supports. Fable would have run at the API's default effort, with no cost tracking.</dd>
+        <dt>Fix</dt><dd>Register the model at startup, and log a warning whenever a role's effort setting would be dropped.</dd>
+      </dl>
 
-      <h2>Next</h2>
-      <ul>
-        <li>Run live on the rest of Fall 2026, to measure cost and scheduling, not prizes.</li>
-        <li>Get benchmarking access, then compare each model and Fable's effort level on resolved questions.</li>
-        <li>Enter Spring 2027 from day one, and update this post with results.</li>
-      </ul>
+      <h3><span class="num">5.3</span>Backtests cannot see resolved outcomes</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>A backtest retrieved 12 resolved questions and kept none.</dd>
+        <dt>Cause</dt><dd>The API returns the resolution of a closed question only to accounts that forecast on it. A new bot has forecast on none.</dd>
+        <dt>Status</dt><dd>Open. Metaculus offers a separate benchmarking access tier for this purpose.<sup class="fn"><a href="#ref-1">1</a></sup> Until it is granted, the choice of models and effort levels is an untested judgement.</dd>
+      </dl>
 
-      <p>The code is open source: <a href="https://github.com/meruw/metaculus-forecasting-bot">github.com/meruw/metaculus-forecasting-bot</a>.</p>
+      <h2 id="limitations"><span class="num">6</span>Limitations and expectations</h2>
+      <p>The cost figures come from a single question, and no forecast in this note has been scored. The ensemble composition was chosen on cost and on prior results from the original bot, not on a controlled comparison.</p>
+      <p>The financial expectation is modest. With roughly three times as many bots per question as in earlier seasons and a payout rule that favours the top heavily, a small prize or none is the realistic outcome for a first full season. The experiment is still worth running: it uses credits that are already paid for, and it tests a specific question, namely how a single-provider ensemble compares with multi-provider entrants on identical questions.</p>
+
+      <h2 id="next"><span class="num">7</span>Next steps</h2>
+      <ol>
+        <li>Run live for the remainder of Fall 2026 to measure cost, scheduling reliability and missed questions, not prizes.</li>
+        <li>Obtain benchmarking access and run a paired comparison of each ensemble member, and of Fable's effort levels, on resolved questions.</li>
+        <li>Enter Spring 2027 from its first day and update this note with scored results.</li>
+      </ol>
+      <p>Source code: <a href="https://github.com/meruw/metaculus-forecasting-bot">github.com/meruw/metaculus-forecasting-bot</a>.</p>
 
       <hr>
-      <p class="meta">Thanks to the author of nostreambot for open-sourcing a bot with unusually thorough documentation, and to Metaculus for running FutureEval in the open.</p>
+      <section class="references" aria-label="References">
+        <h2 style="margin-top: 0;">References</h2>
+        <ol>
+          <li id="ref-1">Metaculus. <em>FutureEval Bot Tournament Resources Page.</em> <a href="https://www.metaculus.com/notebooks/38928/futureeval-resources-page/">metaculus.com/notebooks/38928</a></li>
+          <li id="ref-2">No-Stream. <em>nostreambot-metaculus-bot</em> (MIT license). <a href="https://github.com/No-Stream/nostreambot-metaculus-bot">github.com/No-Stream/nostreambot-metaculus-bot</a></li>
+          <li id="ref-3">Metaculus. <em>Summer 2026 FutureEval Bot Tournament</em>, final leaderboard. <a href="https://www.metaculus.com/tournament/summer-futureeval-2026/">metaculus.com/tournament/summer-futureeval-2026</a></li>
+          <li id="ref-4">Metaculus. <em>Fall 2026 FutureEval Bot Tournament</em>, forecaster counts on individual questions, accessed November 30, 2026. <a href="https://www.metaculus.com/tournament/fall-futureeval-2026/">metaculus.com/tournament/fall-futureeval-2026</a></li>
+          <li id="ref-5">nostreambot operations notes, section "Scheduling reliability". <a href="https://github.com/meruw/metaculus-forecasting-bot/blob/main/docs/operations.md">docs/operations.md</a></li>
+        </ol>
+        <p>Thanks to the author of nostreambot for publishing a bot with unusually thorough documentation, and to Metaculus for running FutureEval in the open.</p>
+      </section>
     </article>
 
-    <footer class="site"><a href="../">← All posts</a> · <a href="/">meruw.dev</a></footer>
+    <footer class="site">
+      <span>meruw.dev</span>
+      <a href="../">All writing</a>
+    </footer>
   </div>
 </body>
 </html>
