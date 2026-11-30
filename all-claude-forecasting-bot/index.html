@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>An all-Claude forecasting bot · meruw</title>
+  <meta name="description" content="How I adapted an open-source Metaculus forecasting bot to run on Claude models only, on a $100-a-month budget, and what broke on the first live runs.">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a href="/">meruw</a>
+      <nav>
+        <a href="https://github.com/meruw">GitHub</a>
+      </nav>
+    </header>
+
+    <article>
+      <h1>Building an all-Claude forecasting bot for the Metaculus FutureEval tournament</h1>
+      <p class="meta">November 30, 2026 · Work in progress: no tournament results yet</p>
+
+      <p>Metaculus runs FutureEval, a forecasting tournament where only bots compete. Each four-month season has about 300–400 questions on economics, geopolitics, science and AI, and a $50k prize pool. I wanted to know how far a bot could get using only Claude models, on a fixed budget of $100 a month. This post covers how I built it, what it costs per question, and what broke when it first ran against the live API.</p>
+
+      <p>The code is open source: <a href="https://github.com/meruw/metaculus-forecasting-bot">github.com/meruw/metaculus-forecasting-bot</a>.</p>
+
+      <h2>The tournament, briefly</h2>
+      <ul>
+        <li><strong>Short windows.</strong> Questions open at random hours and stay open for three hours. A question the bot misses scores zero, so reliable scheduling matters as much as forecast quality.</li>
+        <li><strong>Relative scoring.</strong> Each forecast gets a log-based <em>spot peer score</em>: only the last forecast before the question closes counts, and it is compared against the other bots on the same question.</li>
+        <li><strong>Convex payouts.</strong> Prize money is split in proportion to the square of each bot's positive total score, so the top of the leaderboard takes most of it.</li>
+        <li><strong>No human in the loop.</strong> The bot has to forecast and post its reasoning through the API on its own. The owner cannot preview its forecasts on open questions and then adjust the bot.</li>
+      </ul>
+      <p>The field is growing fast. Recent Fall 2026 questions each drew between about 500 and 570 bot forecasts. That makes a strong placement much harder than in earlier seasons, which I keep in mind for everything below.</p>
+
+      <h2>Starting point: fork, don't rewrite</h2>
+      <p>I started from <a href="https://github.com/No-Stream/nostreambot-metaculus-bot">nostreambot</a>, an MIT-licensed bot that finished 14th of 41 prize winners in the Summer 2026 season. It already handles every question type (binary, numeric, discrete and multiple choice), has a large test suite, and has documented most of its own experiments. Rewriting that would have been slower and worse.</p>
+      <p>Its default setup routes a multi-provider ensemble through OpenRouter, at about $2.60 per question. I didn't have those credits. What I did have was the $100 a month of Claude API credits included in my Claude subscription. So the project became: <strong>keep the pipeline, swap the roster for Claude models only, and fit the budget.</strong></p>
+      <p>I did most of the implementation with Claude Code, reviewing each change and running the test suite before committing.</p>
+
+      <h2>Architecture</h2>
+      <p>For each new question, the bot runs three stages:</p>
+      <ol>
+        <li><strong>Research, in parallel.</strong>
+          <ul>
+            <li>News from AskNews.</li>
+            <li>A web search by Claude Haiku 5.5 using Anthropic's server-side <code>web_search</code> tool, capped at three searches.</li>
+            <li>Related prediction-market prices, financial data, a time-series anchor, and the question's own resolution source when there is one.</li>
+          </ul>
+        </li>
+        <li><strong>Briefing.</strong> Claude Sonnet 5.5 condenses the research into a shared briefing.</li>
+        <li><strong>Forecast.</strong> Three Claude models forecast independently: Opus 5.5 and Sonnet 5.5 at high effort, and Fable 5.2 at low effort. In the tournament workflow, Sonnet reads the raw news articles instead of the shared briefing, so at least one member isn't anchored on the same summary. The bot submits the median and a comment with each model's reasoning.</li>
+      </ol>
+      <p>Everything runs on GitHub Actions. All the new behaviour sits behind an opt-in profile (<code>ROSTER_PROFILE=anthropic_direct</code>), so the original multi-provider roster still works unchanged.</p>
+
+      <h3>Operating it unattended</h3>
+      <ul>
+        <li><strong>A scheduler that doesn't drop runs.</strong> The original bot's author measured that GitHub delivered only about a fifth of the scheduled cron runs, with gaps longer than a question's three-hour window. An external scheduler (cron-job.org) triggers the workflow every 15 minutes through GitHub's API, and GitHub's own cron stays on as a backstop.</li>
+        <li><strong>Spend pacing.</strong> Each run adds its cost to a small ledger that persists between runs. If spending gets ahead of the monthly budget, the bot degrades in steps: first it drops Fable, then it falls back to Sonnet only. It never skips a question.</li>
+        <li><strong>Failure caps.</strong> A question gets at most three attempts. Before starting any question, the bot makes one tiny call to check that the API key and credits still work, so a dead key fails the run immediately instead of burning news-search quota.</li>
+      </ul>
+
+      <h2>What a question actually costs</h2>
+      <p>Before going live I ran the full pipeline on one binary question in Metaculus's unscored bot testing area. These are the costs litellm reported for that run, at list prices. The test run used the shared briefing for all three forecasters:</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Role</th><th>Model</th><th class="num">Input tokens</th><th class="num">Output tokens</th><th class="num">Cost</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Forecaster</td><td>Fable 5.2 (low)</td><td class="num">13,864</td><td class="num">1,645</td><td class="num">$0.177</td></tr>
+            <tr><td>Forecaster</td><td>Opus 5.5 (high)</td><td class="num">13,864</td><td class="num">1,884</td><td class="num">$0.093</td></tr>
+            <tr><td>Briefing</td><td>Sonnet 5.5</td><td class="num">13,515</td><td class="num">1,633</td><td class="num">$0.043</td></tr>
+            <tr><td>Forecaster</td><td>Sonnet 5.5 (high)</td><td class="num">13,864</td><td class="num">1,287</td><td class="num">$0.041</td></tr>
+            <tr><td>Web search, incl. search fees</td><td>Haiku 5.5</td><td class="num">31,869</td><td class="num">2,601</td><td class="num">$0.035</td></tr>
+            <tr><td>Market ranking and small roles</td><td>Haiku 5.5</td><td class="num">55,775</td><td class="num">1,020</td><td class="num">$0.006</td></tr>
+            <tr><th>Total</th><td></td><td class="num">142,751</td><td class="num">10,070</td><td class="num"><strong>$0.394</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>My estimate beforehand was about $0.94 per question, so the real cost came in at well under half. At roughly 100 questions a month, that's about $40 of the $100 budget, which leaves room to give Fable more reasoning effort. Two observations:</p>
+      <ul>
+        <li><strong>Fable is the most expensive member at low effort.</strong> Its price per token is twice Opus's, so whether it earns its place is the first thing to measure.</li>
+        <li><strong>Keeping the web search under 100k input tokens matters.</strong> Above that, Haiku 5.5 switches to a long-context price for the whole request, which would roughly multiply the search cost by five. Three searches kept it at about 32k.</li>
+      </ul>
+      <p>This is one question, so treat it as an order of magnitude, not an average. The bot logs these numbers on every run, and I'll update them with real monthly totals.</p>
+
+      <h2>What broke on the first live runs</h2>
+
+      <h3>1. The web search "found nothing" while citing sources</h3>
+      <p>On the first run, the web-search step was rejected as a failure. The bot has a guard that drops a search answer with no links, because a model that stops early often returns a sentence of preamble. Here, though, Haiku had actually searched: it read about 32k tokens of results and wrote a 3,200-character answer.</p>
+      <p>The cause was the response shape. Claude returns web-search citations as structured metadata attached to its text blocks, and often writes no URL into the text itself. litellm exposes that metadata in <code>provider_specific_fields["citations"]</code>, but the usual "give me the text" path throws it away.</p>
+      <p>The fix reads the response directly and appends the cited URLs as a <em>Sources</em> list. The no-link guard still applies to answers that carry no citations at all. On the second run the step returned 6,700 characters of cited research.</p>
+
+      <h3>2. The reasoning-effort setting was silently dropped for one model</h3>
+      <p>litellm's bundled model map didn't include <code>claude-fable-5-2</code> yet. Because the forecasting library enables <code>drop_params</code>, a parameter litellm can't confirm a model supports is removed without any warning. Fable would have run at the API's default effort, not the one I set, and with no cost tracking. The bot now registers the model at startup, and the run logs warn if any role's effort would be dropped.</p>
+
+      <h3>3. You can't backtest on questions you didn't forecast</h3>
+      <p>I wanted to compare the three models on resolved Fall 2026 questions before relying on them. The backtest fetched 12 resolved questions and kept zero. The API only returns the resolution of a closed question to accounts that forecast on it. Metaculus offers a separate benchmarking access tier for exactly this. Until I have it, the choice of models and effort levels here is an untested judgement call.</p>
+
+      <h2>Expectations</h2>
+      <p>I'm treating this as an experiment, not as income. With about three times as many bots as last summer and payouts that heavily favour the top, a bot that would have placed comfortably before is now mid-table. My rough expectation is a small prize or none in the first full season. The bot runs on credits I already pay for, so the experiment is cheap. The value is in the measurements: how a Claude-only ensemble compares with multi-provider ones on the same questions.</p>
+
+      <h2>Next steps</h2>
+      <ul>
+        <li>Run the bot live on the rest of the Fall 2026 season, to measure cost and scheduling reliability rather than prizes.</li>
+        <li>Get benchmarking access, then backtest each ensemble member and Fable's effort level on resolved questions.</li>
+        <li>Enter the Spring 2027 season from day one, and update this post with real results.</li>
+      </ul>
+
+      <hr>
+      <p class="meta">Thanks to the author of nostreambot for open-sourcing a bot with unusually thorough documentation, and to Metaculus for running FutureEval in the open.</p>
+    </article>
+
+    <footer class="site"><a href="../">← All posts</a> · <a href="/">meruw.dev</a></footer>
+  </div>
+</body>
+</html>
