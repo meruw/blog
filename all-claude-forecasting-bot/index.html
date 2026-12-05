@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An all-Claude forecasting bot for Metaculus FutureEval · meruw</title>
-  <meta name="description" content="A working note on adapting an open-source Metaculus forecasting bot to a Claude-only ensemble: architecture, measured cost per forecast, and three failure modes found in the first live runs.">
+  <meta name="description" content="A working note on adapting an open-source Metaculus forecasting bot to a Claude-only ensemble: architecture, measured cost per forecast over the first live week, and four failure modes found in production.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-  <link rel="stylesheet" href="../style.css?v=3">
+  <link rel="stylesheet" href="../style.css?v=4">
 </head>
 <body>
   <div class="wrap">
@@ -22,25 +22,25 @@
 
     <article>
       <h1>An all-Claude forecasting bot for Metaculus FutureEval</h1>
-      <p class="dek">Architecture, measured cost per forecast, and three failure modes from the first live runs.</p>
+      <p class="dek">Architecture, measured cost per forecast over the first live week, and four failure modes found in production.</p>
 
       <div class="byline">
         <span><b>meruw</b></span>
-        <span>November 30, 2026</span>
+        <span>November 30, 2026 · updated December 5, 2026</span>
         <span>Working note · results pending</span>
-        <span>7 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="abstract" aria-label="Abstract">
         <span class="label">Abstract</span>
-        <p>FutureEval is a recurring forecasting tournament on Metaculus in which only automated systems compete. I adapted an open-source entrant to an ensemble of three Claude models, constrained to a fixed budget of $100 per month. On an unscored test question, a complete forecast cost $0.394 at list prices, less than half the pre-launch estimate. The first live runs exposed three failure modes that the existing test suite did not detect: web-search citations discarded as missing, a reasoning-effort parameter silently dropped, and a backtest that could not see resolved outcomes. This note describes the system, the cost measurements and those failures. Tournament results are not yet available.</p>
+        <p>FutureEval is a recurring forecasting tournament on Metaculus in which only automated systems compete. I adapted an open-source entrant to an ensemble of three Claude models, constrained to the API credits included in a Claude subscription. Over its first live week the bot forecast 24 tournament questions, published all of them, and spent $11.86 at list prices, or $0.49 per question, against a pre-launch estimate of $0.94. Production exposed four failure modes that the existing test suite did not detect, two of them in how Claude's web-search citations reach the pipeline. This note describes the system, the cost measurements, those failures and an extension to a second, spot-scored tournament. Tournament results are not yet available.</p>
       </section>
 
       <div class="keyfigs">
-        <div><span class="v">$0.394</span><span class="k">Cost per forecast, one test question</span></div>
-        <div><span class="v">~40%</span><span class="k">Monthly budget at ~100 questions (est.)</span></div>
+        <div><span class="v">$0.49</span><span class="k">Cost per forecast, 24 live questions</span></div>
+        <div><span class="v">24 / 24</span><span class="k">Questions published, first week</span></div>
         <div><span class="v">3 h</span><span class="k">Window to forecast each question</span></div>
-        <div><span class="v">~500</span><span class="k">Bots per question, Fall 2026</span></div>
+        <div><span class="v">~700</span><span class="k">Bots on the Fall 2026 leaderboard</span></div>
       </div>
 
       <nav class="toc" aria-label="Contents">
@@ -50,7 +50,8 @@
           <li><a href="#approach">Approach</a></li>
           <li><a href="#system">System design</a></li>
           <li><a href="#cost">Cost per forecast</a></li>
-          <li><a href="#failures">Failure modes in the first live runs</a></li>
+          <li><a href="#failures">Failure modes in production</a></li>
+          <li><a href="#spot">Extending to a spot-scored tournament</a></li>
           <li><a href="#limitations">Limitations and expectations</a></li>
           <li><a href="#next">Next steps</a></li>
         </ol>
@@ -68,7 +69,7 @@
 
       <h2 id="approach"><span class="num">2</span>Approach</h2>
       <p>Rather than write a bot from scratch, I started from <em>nostreambot</em>, an MIT-licensed entrant that finished 14th of the 41 prize winners in the Summer 2026 season.<sup class="fn"><a href="#ref-2">2</a></sup><sup class="fn"><a href="#ref-3">,3</a></sup> It already handles every question type (binary, numeric, discrete and multiple choice), ships with an extensive test suite, and documents its own experiments.</p>
-      <p>Its default ensemble routes several providers through OpenRouter, at about $2.60 per question. My constraint was different: the $100 per month of Claude API credits included in my Claude subscription. The working question was therefore narrow. <strong>Can the same pipeline, restricted to Claude models, run within that budget without losing coverage?</strong></p>
+      <p>Its default ensemble routes several providers through OpenRouter, at about $2.60 per question. My constraint was different: the Claude API credits included in my Claude subscription, $100 a month when I started. Unused credits expire at the end of each billing cycle. The working question was therefore narrow. <strong>Can the same pipeline, restricted to Claude models, run within that budget without losing coverage?</strong></p>
       <p>All changes sit behind an opt-in profile (<code>ROSTER_PROFILE=anthropic_direct</code>), so the original configuration runs unchanged. Most of the implementation was done with Claude Code, with each change reviewed and tested before it was committed.</p>
 
       <h2 id="system"><span class="num">3</span>System design</h2>
@@ -192,9 +193,17 @@
         <li><strong>One member dominates cost.</strong> Even at low effort, Fable costs more than the other two forecasters combined, because its price per token is twice that of Opus. Whether it improves accuracy enough to justify that is the first question to test.</li>
         <li><strong>Search cost is nonlinear.</strong> Once a request exceeds 100,000 input tokens, Haiku 5.5 bills the whole request at a long-context rate, about five times higher. Capping the search at three queries kept it near 32,000 tokens.</li>
       </ol>
-      <p>This is a single question, so it should be read as an order of magnitude. The bot logs these figures on every run, and monthly totals will replace them.</p>
+      <p>This is a single question, so it should be read as an order of magnitude. The bot logs these figures on every run.</p>
 
-      <h2 id="failures"><span class="num">5</span>Failure modes in the first live runs</h2>
+      <h3>The first live week</h3>
+      <p>From November 30 to December 5 the workflow fired 521 times. Most firings found no open question and made no model call. In the 20 runs that did, the bot forecast 24 questions and published all 24, for a total of $11.86 at list prices.</p>
+      <ul>
+        <li><strong>$0.49 per question</strong>, about 25% above the single test question, mostly because live questions carry longer research bundles. It is still about half the pre-launch estimate.</li>
+        <li><strong>About $65 a month</strong> at the observed rate of roughly four questions a day, about a third of the credits now available.</li>
+        <li><strong>Every question the bot picked up was published.</strong> I have not yet audited the tournament for questions it never saw, so coverage is not yet measured.</li>
+      </ul>
+
+      <h2 id="failures"><span class="num">5</span>Failure modes in production</h2>
 
       <h3><span class="num">5.1</span>Cited search results discarded as uncited</h3>
       <dl class="finding">
@@ -214,18 +223,29 @@
       <dl class="finding">
         <dt>Symptom</dt><dd>A backtest retrieved 12 resolved questions and kept none.</dd>
         <dt>Cause</dt><dd>The API returns the resolution of a closed question only to accounts that forecast on it. A new bot has forecast on none.</dd>
-        <dt>Status</dt><dd>Open. Metaculus offers a separate benchmarking access tier for this purpose.<sup class="fn"><a href="#ref-1">1</a></sup> Until it is granted, the choice of models and effort levels is an untested judgement.</dd>
+        <dt>Status</dt><dd>Resolved by access, not code. Metaculus offers a separate benchmarking tier for this purpose,<sup class="fn"><a href="#ref-1">1</a></sup> and granted it under a non-commercial data agreement in early December. Results from that data will appear here after Metaculus has reviewed them, as the agreement requires.</dd>
       </dl>
 
-      <h2 id="limitations"><span class="num">6</span>Limitations and expectations</h2>
-      <p>The cost figures come from a single question, and no forecast in this note has been scored. The ensemble composition was chosen on cost and on prior results from the original bot, not on a controlled comparison.</p>
+      <h3><span class="num">5.4</span>Full answers that arrive with no citations</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>In 5 of the 16 runs that forecast questions between December 1 and 4, the run ended red with a web-search failure. Every forecast still published, but those questions were forecast without the web-search section.</dd>
+        <dt>Cause</dt><dd>The opposite of 5.1. Each search turn did search, read 32,000–56,000 tokens of results and wrote a full answer of 2,700–4,200 characters, but returned no citation metadata at all, so the guard saw research with no links and rejected it.</dd>
+        <dt>Fix</dt><dd>When a full-length answer carries no citations, append the list of results the model actually read, which litellm exposes as <code>web_search_results</code>, under a heading that says they were read rather than cited claim by claim. A short answer or a turn that never searched still fails the guard. The lesson repeats 5.1: a guard tuned on one response shape needs tests for every shape the provider can return.</dd>
+      </dl>
+
+      <h2 id="spot"><span class="num">6</span>Extending to a spot-scored tournament</h2>
+      <p>Metaculus also runs a quarterly <em>Market Pulse Challenge</em> on financial questions, which pays bot accounts.<sup class="fn"><a href="#ref-6">6</a></sup> Its questions are groups of numeric subquestions that open about a week before they close, and each is scored only on the forecast standing at close. A forecast made the day a subquestion opens is therefore a week stale when it counts.</p>
+      <p>The bot gained an opt-in mode for it. On each 15-minute firing it lists the tournament's open subquestions and forecasts only those closing within the next 12 hours, once each, so the research reads the freshest market data. It shares the tournament run's ensemble, spend ledger and attempt cap, and at the measured cost a full quarter of 65 subquestions would use about $32 of credits that would otherwise expire. First live use is planned for the first quarter of 2027.</p>
+
+      <h2 id="limitations"><span class="num">7</span>Limitations and expectations</h2>
+      <p>The cost figures come from one week of live questions, and no forecast in this note has been scored. The ensemble composition was chosen on cost and on prior results from the original bot, not on a controlled comparison.</p>
       <p>The financial expectation is modest. With roughly three times as many bots per question as in earlier seasons and a payout rule that favours the top heavily, a small prize or none is the realistic outcome for a first full season. The experiment is still worth running: it uses credits that are already paid for, and it tests a specific question, namely how a single-provider ensemble compares with multi-provider entrants on identical questions.</p>
 
-      <h2 id="next"><span class="num">7</span>Next steps</h2>
+      <h2 id="next"><span class="num">8</span>Next steps</h2>
       <ol>
         <li>Run live for the remainder of Fall 2026 to measure cost, scheduling reliability and missed questions, not prizes.</li>
-        <li>Obtain benchmarking access and run a paired comparison of each ensemble member, and of Fable's effort levels, on resolved questions.</li>
-        <li>Enter Spring 2027 from its first day and update this note with scored results.</li>
+        <li>Use the benchmarking data for a paired comparison of each ensemble member, and of Fable's effort levels, on resolved questions, and publish it after Metaculus's review.</li>
+        <li>Enter Spring 2027 and the first-quarter Market Pulse Challenge from their first day, and update this note with scored results.</li>
       </ol>
       <p>Source code: <a href="https://github.com/meruw/metaculus-forecasting-bot">github.com/meruw/metaculus-forecasting-bot</a>.</p>
 
@@ -238,6 +258,7 @@
           <li id="ref-3">Metaculus. <em>Summer 2026 FutureEval Bot Tournament</em>, final leaderboard. <a href="https://www.metaculus.com/tournament/summer-futureeval-2026/">metaculus.com/tournament/summer-futureeval-2026</a></li>
           <li id="ref-4">Metaculus. <em>Fall 2026 FutureEval Bot Tournament</em>, forecaster counts on individual questions, accessed November 30, 2026. <a href="https://www.metaculus.com/tournament/fall-futureeval-2026/">metaculus.com/tournament/fall-futureeval-2026</a></li>
           <li id="ref-5">nostreambot operations notes, section "Scheduling reliability". <a href="https://github.com/meruw/metaculus-forecasting-bot/blob/main/docs/operations.md">docs/operations.md</a></li>
+          <li id="ref-6">Metaculus. <em>Market Pulse Challenge 26Q4</em>, tournament rules, accessed December 5, 2026. <a href="https://www.metaculus.com/tournament/market-pulse-26q4/">metaculus.com/tournament/market-pulse-26q4</a></li>
         </ol>
         <p>Thanks to the author of nostreambot for publishing a bot with unusually thorough documentation, and to Metaculus for running FutureEval in the open.</p>
       </section>
