@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An all-Claude forecasting bot for Metaculus FutureEval · meruw</title>
-  <meta name="description" content="A working note on adapting an open-source Metaculus forecasting bot to a Claude-only ensemble: architecture, measured cost per forecast over the first live week, and four failure modes found in production.">
+  <meta name="description" content="A working note on adapting an open-source Metaculus forecasting bot to a Claude-only ensemble: architecture, measured cost per forecast, six failure modes found in production, and the first scored results.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
@@ -22,25 +22,25 @@
 
     <article>
       <h1>An all-Claude forecasting bot for Metaculus FutureEval</h1>
-      <p class="dek">Architecture, measured cost per forecast over the first live week, and four failure modes found in production.</p>
+      <p class="dek">Architecture, measured cost per forecast, six failure modes found in production, and the first scored results.</p>
 
       <div class="byline">
         <span><b>meruw</b></span>
-        <span>November 30, 2026 · updated December 5, 2026</span>
-        <span>Working note · results pending</span>
-        <span>9 min read</span>
+        <span>November 30, 2026 · updated December 25, 2026</span>
+        <span>Working note · preliminary results</span>
+        <span>12 min read</span>
       </div>
 
       <section class="abstract" aria-label="Abstract">
         <span class="label">Abstract</span>
-        <p>FutureEval is a recurring forecasting tournament on Metaculus in which only automated systems compete. I adapted an open-source entrant to an ensemble of three Claude models, constrained to the API credits included in a Claude subscription. Over its first live week the bot forecast 24 tournament questions, published all of them, and spent $11.86 at list prices, or $0.49 per question, against a pre-launch estimate of $0.94. Production exposed four failure modes that the existing test suite did not detect, two of them in how Claude's web-search citations reach the pipeline. This note describes the system, the cost measurements, those failures and an extension to a second, spot-scored tournament. Tournament results are not yet available.</p>
+        <p>FutureEval is a recurring forecasting tournament on Metaculus in which only automated systems compete. I adapted an open-source entrant to an ensemble of three Claude models, constrained to the API credits included in a Claude subscription. Since early December it has forecast every tournament question that opened, at $0.47 per question at list prices, against a pre-launch estimate of $0.94. With 27 forecasts scored, it averages +12.4 points per question, ahead of 76% of comparable bots, though a sample that small can still move a lot. Production exposed six failure modes that the existing test suite did not detect. The two most recent lost information rather than forecasts: a source marked as read that held no data, and a market list cut to a fraction of its size by a single refused request. This note describes the system, the cost measurements, those failures, an extension to a second, spot-scored tournament, and the results so far.</p>
       </section>
 
       <div class="keyfigs">
-        <div><span class="v">$0.49</span><span class="k">Cost per forecast, 24 live questions</span></div>
-        <div><span class="v">24 / 24</span><span class="k">Questions published, first week</span></div>
-        <div><span class="v">3 h</span><span class="k">Window to forecast each question</span></div>
-        <div><span class="v">~700</span><span class="k">Bots on the Fall 2026 leaderboard</span></div>
+        <div><span class="v">$0.47</span><span class="k">Cost per forecast, 99 live questions</span></div>
+        <div><span class="v">100 / 100</span><span class="k">Questions forecast, December 2–25</span></div>
+        <div><span class="v">+12.4</span><span class="k">Mean spot peer score, 27 scored</span></div>
+        <div><span class="v">1,170</span><span class="k">Entries on the Fall 2026 leaderboard</span></div>
       </div>
 
       <nav class="toc" aria-label="Contents">
@@ -52,6 +52,7 @@
           <li><a href="#cost">Cost per forecast</a></li>
           <li><a href="#failures">Failure modes in production</a></li>
           <li><a href="#spot">Extending to a spot-scored tournament</a></li>
+          <li><a href="#results">Results so far</a></li>
           <li><a href="#limitations">Limitations and expectations</a></li>
           <li><a href="#next">Next steps</a></li>
         </ol>
@@ -200,8 +201,12 @@
       <ul>
         <li><strong>$0.49 per question</strong>, about 25% above the single test question, mostly because live questions carry longer research bundles. It is still about half the pre-launch estimate.</li>
         <li><strong>About $65 a month</strong> at the observed rate of roughly four questions a day, about a third of the credits now available.</li>
-        <li><strong>Every question the bot picked up was published.</strong> I have not yet audited the tournament for questions it never saw, so coverage is not yet measured.</li>
+        <li><strong>Every question the bot picked up was published.</strong> Whether it had missed any was still an open question that week. It's answered below.</li>
       </ul>
+
+      <h3>Through December 25</h3>
+      <p>The first week's cost held. From December 5 to December 25 the bot forecast 99 questions across two tournaments for $46.84, or $0.47 each.</p>
+      <p>So did the coverage. Of the 100 tournament questions that opened between December 2 and December 25, the bot forecast all 100, half of them within five minutes of opening and every one within twenty. Of 2,248 firings since December 5, 18 ended red, mostly because one research source was unavailable. None of them cost a question.</p>
 
       <h2 id="failures"><span class="num">5</span>Failure modes in production</h2>
 
@@ -233,19 +238,44 @@
         <dt>Fix</dt><dd>When a full-length answer carries no citations, append the list of results the model actually read, which litellm exposes as <code>web_search_results</code>, under a heading that says they were read rather than cited claim by claim. A short answer or a turn that never searched still fails the guard. The lesson repeats 5.1: a guard tuned on one response shape needs tests for every shape the provider can return.</dd>
       </dl>
 
+      <h3><span class="num">5.5</span>A source marked “ok” that held no data</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>None in the logs. An unpublished draft on flu questions put about half its probability on a season peak lower than one already on record.</dd>
+        <dt>Cause</dt><dd>The questions resolve on a CDC dashboard whose figures load inside an interactive chart. The page itself answered normally with 2,800 characters of instructions for using the chart, so the pipeline recorded a successful read and labelled the instructions primary evidence. The models fell back on news reports, which still quoted a first-published national high of 6.7 admissions per 100,000 almost two days after the CDC had revised it to 7.03. Rendering similar CDC pages in a browser was worse: the pipeline kept the site's satisfaction survey as the page's content.</dd>
+        <dt>Fix</dt><dd>Read the open dataset behind the dashboard,<sup class="fn"><a href="#ref-8">8</a></sup> and show the models the season high, the latest weeks and how many hospitals have reported. Survey and navigation files no longer count as content. A page that answers is not the same as a page that says something.</dd>
+      </dl>
+
+      <h3><span class="num">5.6</span>One refused request that discarded most of a catalogue</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>Around December 21, runs began ending red with a rate-limit error from Kalshi, a prediction market the bot searches for related prices. Every forecast still published.</dd>
+        <dt>Cause</dt><dd>The bot downloads Kalshi's list of open events page by page, and treated a refusal as a reason to stop. Kalshi had started enforcing a request budget, so three production runs kept between 1,600 and 4,600 of about 16,200 events and searched only those.</dd>
+        <dt>Fix</dt><dd>The refusal states how many seconds to wait. I measured the limit with free requests, slowed the download from 0.1 to 0.25 seconds between pages, and made it wait out a refusal and resume from the same page. In the next 20 runs that forecast a question, all 20 downloaded the full list, five of them after a refusal.</dd>
+      </dl>
+
       <h2 id="spot"><span class="num">6</span>Extending to a spot-scored tournament</h2>
       <p>Metaculus also runs a quarterly <em>Market Pulse Challenge</em> on financial questions, which pays bot accounts.<sup class="fn"><a href="#ref-6">6</a></sup> Its questions are groups of numeric subquestions that open about a week before they close, and each is scored only on the forecast standing at close. A forecast made the day a subquestion opens is therefore a week stale when it counts.</p>
-      <p>The bot gained an opt-in mode for it. On each 15-minute firing it lists the tournament's open subquestions and forecasts only those closing within the next four hours, once each, so the research reads the freshest market data. Market Pulse scores each subquestion exactly at its close, which I confirmed from the question metadata before relying on it. It shares the tournament run's ensemble, spend ledger and attempt cap, and at the measured cost a full quarter of 65 subquestions would use about $32 of credits that would otherwise expire. First live use is planned for the first quarter of 2027.</p>
+      <p>The bot gained an opt-in mode for it. On each 15-minute firing it lists the tournament's open subquestions and forecasts only those closing within the next four hours, once each, so the research reads the freshest market data. Market Pulse scores each subquestion exactly at its close, which I confirmed from the question metadata before relying on it. It shares the tournament run's ensemble, spend ledger and attempt cap, and at the measured cost a full quarter of 65 subquestions would use about $32 of credits that would otherwise expire. It went live on December 7, 2026, and had forecast 16 subquestions by December 25.</p>
 
-      <h2 id="limitations"><span class="num">7</span>Limitations and expectations</h2>
-      <p>The cost figures come from one week of live questions, and no forecast in this note has been scored. The ensemble composition was chosen on cost and on prior results from the original bot, not on a controlled comparison.</p>
+      <h2 id="results"><span class="num">7</span>Results so far</h2>
+      <p>By December 25, 27 of the bot's 102 tournament forecasts had been scored.<sup class="fn"><a href="#ref-7">7</a></sup></p>
+      <ul>
+        <li><strong>Per question, it is in the top quarter.</strong> The bot averages +12.4 spot peer points. Among the 855 bots with at least ten scored questions the median is +1.4, and this one is ahead of 76% of them. The leaders average about +25.</li>
+        <li><strong>In the standings, it is 241st of 1,170.</strong> The leaderboard adds points up, and the bot entered two months into the season. The leaders have about 140 scored questions each. At its current average, that many would total about 1,700 points instead of 336.</li>
+        <li><strong>The uncertainty is wide.</strong> Metaculus's interval for the total runs from 125 to 571 points, or roughly +5 to +21 per question.</li>
+        <li><strong>The worst miss cost 41 points.</strong> The bot gave 13% to Voyager 1 resuming science data by December 23, and it did. The reporting it had read said NASA had set no date.</li>
+        <li><strong>Market Pulse is behind that pace.</strong> Eight scored subquestions average +6.9, for 176th place of 449.</li>
+      </ul>
+      <p>I'm not changing the ensemble on a sample this size. The clearest lesson is about the calendar: being present from the first day is worth more than any adjustment these numbers could justify.</p>
+
+      <h2 id="limitations"><span class="num">8</span>Limitations and expectations</h2>
+      <p>About a quarter of the forecasts have been scored, so the accuracy figures above are provisional. The ensemble composition was chosen on cost and on prior results from the original bot, not on a controlled comparison. Since December 24 the bot has also run without AskNews, its dedicated news source, because the account's trial balance ran out. Web search, prediction markets and official sources still run.</p>
       <p>The financial expectation is modest. With roughly three times as many bots per question as in earlier seasons and a payout rule that favours the top heavily, a small prize or none is the realistic outcome for a first full season. The experiment is still worth running: it uses credits that are already paid for, and it tests a specific question, namely how a single-provider ensemble compares with multi-provider entrants on identical questions.</p>
 
-      <h2 id="next"><span class="num">8</span>Next steps</h2>
+      <h2 id="next"><span class="num">9</span>Next steps</h2>
       <ol>
-        <li>Run live for the remainder of Fall 2026 to measure cost, scheduling reliability and missed questions, not prizes.</li>
+        <li>Finish Fall 2026, which takes its last forecasts on January 6, and score the season once its questions resolve.</li>
         <li>Use the benchmarking data for a paired comparison of each ensemble member, and of Fable's effort levels, on resolved questions, and publish it after Metaculus's review.</li>
-        <li>Enter Spring 2027 and the first-quarter Market Pulse Challenge from their first day, and update this note with scored results.</li>
+        <li>Enter Spring 2027 and the first-quarter Market Pulse Challenge from their first day, and compare a full season with this partial one.</li>
       </ol>
       <p>Source code: <a href="https://github.com/meruw/metaculus-forecasting-bot">github.com/meruw/metaculus-forecasting-bot</a>.</p>
 
@@ -259,6 +289,8 @@
           <li id="ref-4">Metaculus. <em>Fall 2026 FutureEval Bot Tournament</em>, forecaster counts on individual questions, accessed November 30, 2026. <a href="https://www.metaculus.com/tournament/fall-futureeval-2026/">metaculus.com/tournament/fall-futureeval-2026</a></li>
           <li id="ref-5">nostreambot operations notes, section "Scheduling reliability". <a href="https://github.com/meruw/metaculus-forecasting-bot/blob/main/docs/operations.md">docs/operations.md</a></li>
           <li id="ref-6">Metaculus. <em>Market Pulse Challenge 26Q4</em>, tournament rules, accessed December 5, 2026. <a href="https://www.metaculus.com/tournament/market-pulse-26q4/">metaculus.com/tournament/market-pulse-26q4</a></li>
+          <li id="ref-7">Metaculus. Leaderboards of the <em>Fall 2026 FutureEval Bot Tournament</em> and the <em>Market Pulse Challenge 26Q4</em>, accessed December 25, 2026. Per-question averages are my calculation from the published totals.</li>
+          <li id="ref-8">CDC, National Healthcare Safety Network. <em>Weekly Hospital Respiratory Data (HRD) Metrics by Jurisdiction.</em> <a href="https://data.cdc.gov/d/ua7e-t2fy">data.cdc.gov/d/ua7e-t2fy</a></li>
         </ol>
         <p>Thanks to the author of nostreambot for publishing a bot with unusually thorough documentation, and to Metaculus for running FutureEval in the open.</p>
       </section>
