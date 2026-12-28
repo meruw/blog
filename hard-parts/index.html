@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The hard parts · meruw</title>
+  <meta name="description" content="Eleven problems from the things I make, each on the day it was solved.">
+  <script>try { const t = localStorage.getItem('light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../pieces.css?v=36">
+  <script src="/ident/light.js?v=10" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="mark" href="/" aria-label="Home"><svg viewBox="0 0 13 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h1v1.02h-1zM11 0h1v1.02h-1zM1 1h2v1.02h-2zM10 1h2v1.02h-2zM1 2h3v1.02h-3zM9 2h3v1.02h-3zM1 3h11v1.02h-11zM0 4h13v1.02h-13zM0 5h3v1.02h-3zM4 5h5v1.02h-5zM10 5h3v1.02h-3zM0 6h3v1.02h-3zM4 6h5v1.02h-5zM10 6h3v1.02h-3zM0 7h6v1.02h-6zM7 7h6v1.02h-6zM1 8h11v1.02h-11zM2 9h9v1.02h-9z"/><path fill="#e58aa6" d="M6 7h1v1h-1z"/></svg></a>
+      <nav>
+        <a href="/about/">About</a>
+        <a href="../">Notes</a>
+        <a href="https://github.com/meruw">GitHub</a>
+      </nav>
+    </header>
+
+    <article class="note hard">
+      <h1>The hard parts</h1>
+      <p class="dek">Eleven problems from the things I make, each on the day it was solved.</p>
+
+      <section id="chaos-is-not-music">
+        <div class="on"><time datetime="2026-11-09">Nov 9, 2026</time><a href="../butterfly-effect/">Butterfly Effect</a>
+        <a href="https://github.com/meruw/butterfly-effect/commit/5a336eb">commit</a></div>
+        <div><h2>Chaos is not music</h2><p>The first soundtrack was completely faithful: twenty atmospheres, and a note for every turn each of them made. It sounded like what it was, notes scattered by a simulation. I wrote it again four times in less than two hours.</p><p>What worked was taking freedom away. One atmosphere carries the melody, it moves at most two steps of the scale at a time, and the chord waits four turns before it changes. That left room for a theme of sixteen notes, which stays whole while the atmospheres stay together and starts to improvise when they part.</p></div>
+      </section>
+      <section id="the-thread-that-never-woke-up">
+        <div class="on"><time datetime="2026-11-13">Nov 13, 2026</time><a href="../oniria/">Oniria</a>
+        <a href="https://github.com/meruw/oniria/commit/af98b73">commit</a></div>
+        <div><h2>The thread that never woke up</h2><p>The menu of Oniria was using 123% of a processor core, because nothing told it to wait between one picture and the next. I made it sleep until each picture was due, and it went down to about 6%.</p><p>The sleep had a mistake of its own. Two threads shared one alarm clock, each of them set it again under the other, and one never woke. A test found it, one that plays a whole song by itself with real key presses. Now every thread has its own clock, and no wait is endless.</p></div>
+      </section>
+      <section id="videos-that-arrived-empty">
+        <div class="on"><time datetime="2026-11-13">Nov 13, 2026</time><a href="https://publisher.meruw.dev/">CATsoup Publisher</a>
+        <a href="https://github.com/meruw/catsoup-publisher/commit/555fc90">commit</a></div>
+        <div><h2>Videos that arrived empty</h2><p>Instagram kept answering that some of the videos I sent had zero bytes. I sent them again, I made a copy with nothing unusual in it, and I tried an older version of the protocol. None of that was a real fix.</p><p>What worked was turning it around: for a few minutes Publisher offers that one file at a random address, and Instagram comes to fetch it. I still don’t know why the direct way fails. So the other half of the work was about doubt: before another attempt, Publisher asks what became of the first, so that a video is not posted twice.</p></div>
+      </section>
+      <section id="moving-the-wind">
+        <div class="on"><time datetime="2026-11-14">Nov 14, 2026</time><a href="../flowers4u/">flowers4u</a></div>
+        <div><h2>Moving the wind</h2><p>Every plant in the garden moves with the wind. The processor worked out each movement and sent it to the graphics card, over and over. In October I limited that to thirty times a second, which helped and was not enough.</p><p>In November I moved all of it. The plants are sent once, standing still, and a formula on the graphics card bends them. The difficult part was that nobody should notice, so the old code stayed as the judge: a test runs both and checks that the new wind follows the old one.</p></div>
+      </section>
+      <section id="a-stutter-i-could-not-see">
+        <div class="on"><time datetime="2026-11-16">Nov 16, 2026</time><a href="../flowers4u/">flowers4u</a></div>
+        <div><h2>A stutter I could not see from my desk</h2><p>When a gift was opened on a phone, the light that reveals the garden stuttered. On my computer, even pretending to be a phone, it never did. So I built a recorder into the page and opened the gift on the phone: 27 slow frames out of 164, and in none of them was the code doing anything.</p><p>Then I took parts of the light away, a recording at a time. Without its six rings there were two slow frames. A ring grows thirty times over, and the phone was drawing it again at every size. Using half as many rings did not help. Drawing each one once and stretching it did: one slow frame out of 215, the one of the tap.</p></div>
+      </section>
+      <section id="the-flicker-that-hid">
+        <div class="on"><time datetime="2026-11-16">Nov 16, 2026</time><a href="../flowers4u/">flowers4u</a></div>
+        <div><h2>The flicker that hid</h2><p>That same afternoon, on the same phone, the garden flickered for a few seconds after every change between day and night. One of my trials read a single dot of each picture back from the graphics card, and with that one the flicker was gone. Looking at it was enough to hide it.</p><p>So I put the candidates behind a switch on the phone and judged by eye. All the others that smoothed the edges flickered, and none that left them alone did. Phones now draw the garden without that smoothing. Why it only happened after the change, I don’t know yet.</p></div>
+      </section>
+      <section id="throwing-away-good-answers">
+        <div class="on"><time datetime="2026-12-04">Dec 4, 2026</time><a href="../all-claude-forecasting-bot/">Forecasting bot</a>
+        <a href="https://github.com/meruw/metaculus-forecasting-bot/commit/0272325">commit</a></div>
+        <div><h2>Throwing away good answers</h2><p>The bot searches the web before it forecasts, and it refused any search that came back without sources. In its first days that happened in five runs out of sixteen, and all five were long, complete answers.</p><p>The rule was right and it was looking in the wrong place. The citations were missing, but the list of pages it had read was there, in another part of the reply. A long answer now keeps that list, and a short one without sources is still refused. There are <a href="../all-claude-forecasting-bot/#failures">five more like this</a> in the note about the bot.</p></div>
+      </section>
+      <section id="real-songs">
+        <div class="on"><time datetime="2026-12-05">Dec 5, 2026</time><a href="../oniria/">Oniria</a>
+        <a href="https://github.com/meruw/oniria/commit/3703f08">commit</a></div>
+        <div><h2>Real songs</h2><p>I had tuned the levels with simple test songs, and there they were fine. Then I tried real electronic music. In a dense mix every drum rises in the lows, the middles and the highs at once, so the game hardly ever recognised a kick: one song got eighteen.</p><p>Now a kick is a hit with more low end than the usual hit of that same song, and there are around a hundred. Another song goes at 174 beats a minute and the game heard 116, because that rhythm also repeats every beat and a half. In both cases the answer was to compare a song with itself, and not with a number I had chosen.</p></div>
+      </section>
+      <section id="too-quiet">
+        <div class="on"><time datetime="2026-12-22">Dec 22, 2026</time><a href="../oniria/">Oniria</a>
+        <a href="https://github.com/meruw/oniria/commit/b90bee1">commit</a></div>
+        <div><h2>Too quiet</h2><p>On December 5 I turned the sounds of the game down, so that the song would be in front. Two weeks later I could hardly feel the keys, and measuring explained it: with the music all the way up, the hits were between 11 and 19 decibels below it.</p><p>They are drums now, about as loud as the music. They follow how loud each song is, and the song steps back for an instant under each one. The quiet ones are still in the settings.</p></div>
+      </section>
+      <section id="one-name">
+        <div class="on"><time datetime="2026-12-24">Dec 24, 2026</time><a href="../flowers4u/">flowers4u</a></div>
+        <div><h2>One name took the garden down</h2><p>Since November 17 the cats and dogs of a garden can have a name. A name puts a small paper tag before the animal, and fourteen of their activities took whatever came first for the animal itself. One cat with a name, doing one of those things, was enough to break the whole garden, also for the person who received it.</p><p>The activities now look for the animal instead of trusting its place. The test that was missing is there too: every animal, doing everything it can do, with a name.</p></div>
+      </section>
+      <section id="one-picture-in-sixty">
+        <div class="on"><time datetime="2026-12-25">Dec 25, 2026</time><a href="../lookback/">Lookback</a>
+        <a href="https://github.com/meruw/lookback/commit/3832467">commit</a></div>
+        <div><h2>One picture in sixty</h2><p>Lookback compares pictures of a page, so a page that has not changed has to give the same picture every time. About one in sixty did not.</p><p>The clock of the page was stopped right after it was started, and a few real milliseconds slipped in between. On a busy computer that was enough for an animation to lose a frame. Now the clock is stopped without ever being started.</p></div>
+      </section>
+    </article>
+
+    <footer class="site">
+      <span>meruw.dev</span>
+      <a href="../">All notes</a>
+    </footer>
+  </div>
+</body>
+</html>

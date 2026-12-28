@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notes · meruw</title>
-  <meta name="description" content="Notes about the things I make: how they work and what I learned.">
+  <meta name="description" content="Notes about the things I make: how they work and what was hard about them.">
   <script>try { const t = localStorage.getItem('light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="style.css?v=4">
-  <link rel="stylesheet" href="pieces.css?v=35">
+  <link rel="stylesheet" href="pieces.css?v=36">
   <script src="/ident/light.js?v=10" defer></script>
+  <script src="commits.js?v=36" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -26,51 +27,39 @@
 
     <div class="note">
     <h1>Notes</h1>
-    <p class="dek">How the things I make work, most of them with something to try.</p>
+    <p class="dek">How the things I make work, and what was hard about them. Every square is a commit on the day it was made, and the rose ones have a story.</p>
     </div>
 
-    <ul class="entries">
-      <li>
-        <span class="date">Dec 27, 2026</span>
-        <div>
-          <a href="flowers4u/">flowers4u: a garden that is also a code</a>
-          <p>A song and a few words, sent inside a garden whose flowers, seen from above, open the song.</p>
-        </div>
+    <div class="days"></div>
+
+    <ul class="list">
+      <li data-of="*">
+        <a href="hard-parts/">The hard parts</a> <span class="date">Nov – Dec 2026</span>
+        <p>Eleven problems from the things I make, each on the day it was solved.</p>
+      </li>
+      <li data-of="l">
+        <a href="lookback/">Lookback: what an app looked like at every commit</a> <span class="date">Dec 2026</span>
+        <p>It opens each version of a web page, takes its picture and tells what changed.</p>
+      </li>
+      <li data-of="f">
+        <a href="flowers4u/">flowers4u: a garden that is also a code</a> <span class="date">Sep – Dec 2026</span>
+        <p>A song and a few words, sent inside a garden whose flowers, seen from above, open the song.</p>
+      </li>
+      <li data-of="o">
+        <a href="oniria/">Oniria: how a song becomes a walk</a> <span class="date">Nov – Dec 2026</span>
+        <p>A rhythm game that listens to any song and lays a path for a cat out of it.</p>
+      </li>
+      <li data-of="m">
+        <a href="all-claude-forecasting-bot/">An all-Claude forecasting bot for Metaculus FutureEval</a> <span class="date">Nov – Dec 2026</span>
+        <p>Architecture, measured cost per forecast, six failure modes found in production, and the first scored results.</p>
+      </li>
+      <li data-of="b">
+        <a href="butterfly-effect/">Butterfly Effect: what more precision buys</a> <span class="date">Nov – Dec 2026</span>
+        <p>Thousands of atmospheres that start almost together, and how long they stay that way.</p>
       </li>
       <li>
-        <span class="date">Dec 27, 2026</span>
-        <div>
-          <a href="oniria/">Oniria: how a song becomes a walk</a>
-          <p>A rhythm game that listens to any song and lays a path for a cat out of it.</p>
-        </div>
-      </li>
-      <li>
-        <span class="date">Dec 27, 2026</span>
-        <div>
-          <a href="cadete-mente/">Cadete Mente: a journal for how pupils feel</a>
-          <p>An Android app for a public primary school, used by its teachers and its psychology department.</p>
-        </div>
-      </li>
-      <li>
-        <span class="date">Dec 27, 2026</span>
-        <div>
-          <a href="butterfly-effect/">Butterfly Effect: what more precision buys</a>
-          <p>Thousands of atmospheres that start almost together, and how long they stay that way.</p>
-        </div>
-      </li>
-      <li>
-        <span class="date">Dec 27, 2026</span>
-        <div>
-          <a href="lookback/">Lookback: what an app looked like at every commit</a>
-          <p>It opens each version of a web page, takes its picture and tells what changed.</p>
-        </div>
-      </li>
-      <li>
-        <span class="date">Nov 30, 2026</span>
-        <div>
-          <a href="all-claude-forecasting-bot/">An all-Claude forecasting bot for Metaculus FutureEval</a>
-          <p>Architecture, measured cost per forecast, six failure modes found in production, and the first scored results. Updated December 25, 2026.</p>
-        </div>
+        <a href="cadete-mente/">Cadete Mente: a journal for how pupils feel</a> <span class="date">Feb – Aug 2025</span>
+        <p>An Android app for a public primary school, used by its teachers and its psychology department.</p>
       </li>
     </ul>
 
