@@ -1,0 +1,15 @@
+/* meruw.dev: the notes about projects, each with a small piece that can be used. Goes on top of style.css. */
+:root { --paper: #ffffff; --bed: #eef1fa; --plum: #8b62a8; --rose: #e58aa6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --paper: #12131a; --ink: #ecebf2; --ink-2: #c4c3cf; --muted: #9a99a8; --rule: #34353f; --hair: #22232b; --link: #8fb4ff; --bar: #6f9ee6; --bed: #1a1c28; --plum: #b592d2; } }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #12131a; --ink: #ecebf2; --ink-2: #c4c3cf; --muted: #9a99a8; --rule: #34353f; --hair: #22232b; --link: #8fb4ff; --bar: #6f9ee6; --bed: #1a1c28; --plum: #b592d2; }
+body { overflow-x: hidden; } code { background: var(--bed); }
+header.site { align-items: center; border: 0; padding: 0; } header.site .mark { line-height: 0; } header.site .mark svg { width: 39px; height: 30px; } header.site nav { display: flex; align-items: center; gap: 1.25rem; } header.site nav a { margin: 0; }
+.light { all: unset; cursor: pointer; width: 15px; height: 15px; color: var(--ink-2); display: block; } .light:hover { color: var(--link); } .light:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; } .light svg { display: block; width: 100%; }
+.note h1 { font: 400 clamp(2.4rem, 7vw, 3.5rem)/1.02 var(--serif); letter-spacing: -.035em; margin-bottom: 1rem; text-wrap: balance; } .note .dek { font-style: normal; font-size: 1.2rem; line-height: 1.5; text-wrap: pretty; } .note h2 { font-weight: 400; font-size: 1.65rem; letter-spacing: -.02em; }
+.facts { font: .84rem/1.6 var(--sans); color: var(--muted); margin: 0 0 1rem; }
+/* the piece is wider than the text */
+.piece { --w: min(58rem, 100vw - 2rem); width: var(--w); margin: 2.5rem 0 3rem calc(50% - var(--w) / 2); } .piece canvas { display: block; image-rendering: pixelated; margin: 0 auto; }
+.piece button, .piece select { font: 500 .88rem/1.3 var(--sans); } .plain { cursor: pointer; background: none; color: var(--ink); border: 0; border-bottom: 1px solid var(--rule); padding: .3rem 0; } .plain:hover { color: var(--link); border-color: currentColor; } .piece :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.tools { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; justify-content: center; margin-top: .8rem; }
+@media (max-width: 36rem) { .piece { margin-block: 1.75rem 2.25rem; } }
+@media print { .piece { display: none; } }

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>flowers4u: a garden that is also a code · meruw</title>
+  <meta name="description" content="A song and a few words, sent inside a garden whose flowers, seen from above, open the song.">
+  <script>try { const t = localStorage.getItem('light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../pieces.css?v=33">
+  <script src="/ident/light.js?v=7" defer></script>
+  <script src="/ident/pond.js?v=7" defer></script>
+  <script src="/ident/voxel.js?v=33" defer></script>
+  <script src="piece.js?v=33" defer></script>
+  <style>
+    .garden { background: none; } .garden canvas:active { cursor: grabbing !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="mark" href="/" aria-label="Home"><svg viewBox="0 0 13 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h1v1.02h-1zM11 0h1v1.02h-1zM1 1h2v1.02h-2zM10 1h2v1.02h-2zM1 2h3v1.02h-3zM9 2h3v1.02h-3zM1 3h11v1.02h-11zM0 4h13v1.02h-13zM0 5h3v1.02h-3zM4 5h5v1.02h-5zM10 5h3v1.02h-3zM0 6h3v1.02h-3zM4 6h5v1.02h-5zM10 6h3v1.02h-3zM0 7h6v1.02h-6zM7 7h6v1.02h-6zM1 8h11v1.02h-11zM2 9h9v1.02h-9z"/><path fill="#e58aa6" d="M6 7h1v1h-1z"/></svg></a>
+      <nav>
+        <a href="/about/">About</a>
+        <a href="../">Notes</a>
+        <a href="https://github.com/meruw">GitHub</a>
+      </nav>
+    </header>
+
+    <article class="note">
+      <h1>flowers4u: a garden that is also a code</h1>
+      <p class="dek">A song and a few words, sent inside a garden whose flowers, seen from above, open the song.</p>
+      <p class="facts">2026 · TypeScript, React, Three.js, AWS, Cloudflare · <a href="https://flowers.meruw.dev/">flowers.meruw.dev</a></p>
+
+      <figure class="piece">
+        <div class="garden"></div>
+        <div class="tools"><button type="button" class="plain above">Look from above</button></div>
+      </figure>
+
+      <p>flowers4u is the project I care about most. You choose a song, write a dedication and pick the flowers, and the other person receives a garden made of blocks, with a cottage, a river and whichever cats and dogs you put in it. In the middle there is a bed of flowers, and that bed is the way to the song.</p>
+
+      <h2>Flowers as dark squares</h2>
+      <p>A QR code is a grid of dark and light squares. In the garden every dark square is one flower. From the side they have different heights and move with the wind; from above only the heads are left, and each head fills its square. The bed above is a real code: it opens the site of flowers4u.</p>
+      <p>That last part decided how the flowers are built. A real daisy leaves gaps between its petals, and a phone reads those gaps as noise. So each of the nine species has wide petals at the bottom that close the corners, and colours dark enough to stand out from the ground, whatever the garden looks like.</p>
+
+      <h2>A gift that only two people can read</h2>
+      <p>The dedication is encrypted in the browser before anything is sent. The key travels in the part of the link after the <code>#</code>, which browsers never send to a server, so the store that keeps the gifts cannot open them. If that store does not answer, the editor hands out a longer link that carries the whole gift inside.</p>
+      <p>The site itself is a set of files on AWS. Only the short links run code, on a small Cloudflare Worker, so there is no server to look after.</p>
+
+      <h2>Gardens nobody has seen</h2>
+      <p>Each garden is generated, so I cannot look at all of them. A set of checks builds 69 gardens and walks through them without a browser: that the cottage connects with the dock, that the river has no gaps, that the bridge stands on dry land. When one fails, it says which garden it was, and I can open that one.</p>
+    </article>
+
+    <footer class="site">
+      <span>meruw.dev</span>
+      <a href="../">All notes</a>
+    </footer>
+  </div>
+</body>
+</html>

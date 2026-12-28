@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadete Mente: a journal for how pupils feel · meruw</title>
+  <meta name="description" content="An Android app for a public primary school, used by its teachers and its psychology department.">
+  <script>try { const t = localStorage.getItem('light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Open+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../pieces.css?v=33">
+  <script src="/ident/light.js?v=7" defer></script>
+  <script src="piece.js?v=33" defer></script>
+  <style>
+    .cadete { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+    .app { color-scheme: light; background: #FAFAFA; color: #222; border-radius: 20px; padding: 20px; font: 16px/1.45 "Open Sans", var(--sans); display: flex; flex-direction: column; gap: 10px; min-width: 0; box-shadow: inset 0 0 0 1px #e6e0f0; } .app p, .app h3, .app h4, .app ul { margin: 0; }
+    .app h3 { font: 700 23px/1.25 "Open Sans", var(--sans); color: #4A148C; text-align: center; } .app h3.diary { color: #00796B; } .app .lab { font-weight: 700; color: #4A148C; font-size: 17px; }
+    .faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; } .faces button { all: unset; box-sizing: border-box; cursor: pointer; background: #9370DB; border-radius: 8px; text-align: center; font-size: clamp(22px, 6vw, 30px); line-height: 1; padding: 11px 0; transition: scale .2s, background .2s; } .faces button:hover { background: #8259d6; } .faces button[aria-pressed="true"] { background: #4A148C; scale: 1.06; }
+    .note-app { font-style: italic; font-weight: 400; color: #6b6b6b; text-align: center; min-height: 1.5em; } .app textarea { font: inherit; color: #000; background: #fff; border: 1px solid #D1C4E9; border-radius: 15px; padding: 12px; min-height: 120px; resize: vertical; width: 100%; } .switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .switch input { appearance: none; width: 46px; height: 26px; border-radius: 13px; background: #c9c3d6; position: relative; cursor: pointer; flex: none; margin: 0; transition: background .2s; } .switch input::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; left: 3px; top: 3px; transition: translate .2s; } .switch input:checked { background: #6A1B9A; } .switch input:checked::after { translate: 20px 0; }
+    .app .save { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; color: #fff; font: 600 17px/1 "Open Sans", var(--sans); padding: 15px; border-radius: 20px; background: linear-gradient(90deg, #6A1B9A, #9C27B0); } .app .save:hover { filter: brightness(1.1); } .cadete :focus-visible { outline: 2px solid #4A148C; outline-offset: 2px; }
+    .entries-app { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 252px; overflow-y: auto; } .entries-app li { border: 1px solid #c9c9c9; border-radius: 10px; margin: 0; background: #fff; flex: none; } .entry { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; gap: 12px; align-items: center; padding: 10px 12px; } .star { font-size: 20px; white-space: nowrap; } .side { min-width: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.4; } .side small { color: #6e6e6e; font-size: 13px; } .side b { color: #483D8B; font-size: 12.5px; } .said { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .more { border-top: 1px solid #eee; padding: 10px 12px 12px; font-size: 14px; display: grid; gap: 3px; } .more select { font: inherit; margin-left: 6px; padding: 3px 6px; border: 1px solid #9370DB; border-radius: 6px; background: #fff; color: #222; }
+    .sum { background: #fff; border-radius: 20px; padding: 16px 18px; box-shadow: 0 2px 10px #4a148c14; font-size: 15px; color: #444; display: grid; gap: 3px; } .sum h4 { font: 700 18px/1.3 "Open Sans", var(--sans); color: #6A1B9A; } .state { color: #6A1B9A; font-weight: 700; text-align: center; padding-top: 6px; } .bars { height: 92px; display: flex; gap: 8px; align-items: end; justify-content: center; margin-top: 8px; } .bars span { flex: 0 1 34px; height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; } .bars i { width: 100%; display: block; flex: none; max-height: calc(100% - 18px); border-radius: 2px 2px 0 0; } .bars small { font-size: 11px; line-height: 18px; color: #6e6e6e; }
+    .key { display: flex; flex-wrap: wrap; gap: 2px 14px; justify-content: center; font-size: 12.5px; color: #666; } .key span::before { content: ""; display: inline-block; width: 9px; height: 9px; background: var(--c); margin-right: 5px; } .warn { color: #B71C1C; font-weight: 600; text-align: center; }
+    @media (max-width: 52rem) { .cadete { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="mark" href="/" aria-label="Home"><svg viewBox="0 0 13 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h1v1.02h-1zM11 0h1v1.02h-1zM1 1h2v1.02h-2zM10 1h2v1.02h-2zM1 2h3v1.02h-3zM9 2h3v1.02h-3zM1 3h11v1.02h-11zM0 4h13v1.02h-13zM0 5h3v1.02h-3zM4 5h5v1.02h-5zM10 5h3v1.02h-3zM0 6h3v1.02h-3zM4 6h5v1.02h-5zM10 6h3v1.02h-3zM0 7h6v1.02h-6zM7 7h6v1.02h-6zM1 8h11v1.02h-11zM2 9h9v1.02h-9z"/><path fill="#e58aa6" d="M6 7h1v1h-1z"/></svg></a>
+      <nav>
+        <a href="/about/">About</a>
+        <a href="../">Notes</a>
+        <a href="https://github.com/meruw">GitHub</a>
+      </nav>
+    </header>
+
+    <article class="note">
+      <h1>Cadete Mente: a journal for how pupils feel</h1>
+      <p class="dek">An Android app for a public primary school, used by its teachers and its psychology department.</p>
+      <p class="facts">2025 · C#, .NET MAUI, SQLite · community service at Escuela Primaria Cadete Juan Escutia, Puebla</p>
+
+      <figure class="piece cadete" lang="en">
+        <form class="app">
+          <h3>How do you feel today?</h3>
+          <p class="lab">Choose your mood:</p>
+          <div class="faces"><button type="button" value="5" aria-pressed="false" aria-label="Very well">😃</button><button type="button" value="4" aria-pressed="false" aria-label="Well">🙂</button><button type="button" value="3" aria-pressed="false" aria-label="So-so">😐</button><button type="button" value="2" aria-pressed="false" aria-label="Bad">☹️</button><button type="button" value="1" aria-pressed="false" aria-label="Very bad">😢</button></div>
+          <p class="note-app" aria-live="polite"></p>
+          <label class="lab" for="felt">What made you feel that way?</label>
+          <textarea id="felt" maxlength="400" placeholder="Write how you feel today..."></textarea>
+          <label class="switch">Did somebody help you write this? <input type="checkbox" class="helped" role="switch"></label>
+          <button class="save">💾 Save</button>
+        </form>
+        <div class="app">
+          <h3 class="diary">Diary of emotions</h3>
+          <ul class="entries-app"></ul>
+          <div class="sum">
+            <h4>Emotional summary</h4>
+            <p class="mean"></p><p class="many"></p>
+            <p class="state"></p>
+            <div class="bars" aria-hidden="true"></div>
+            <p class="key"><span style="--c:#006400">positive</span><span style="--c:#FFC107">to watch</span><span style="--c:#F44336">negative</span><span style="--c:#888">unclassified</span></p>
+            <p class="warn" hidden>⚠ This pupil may need emotional support.</p>
+          </div>
+        </div>
+      </figure>
+
+      <p>A pupil picks a face, writes a few words about the day, and the app answers with a short message. For the school, those entries become a history: what was felt, when, and whether it is getting better or worse. I made it on my own during my community service, and it was used across the school, by 15 groups and more than 370 pupils.</p>
+
+      <h2>Rules instead of a model</h2>
+      <p>The school asked for two things: that it worked without internet, and that no language model read what the children wrote. So the app has a small set of rules, planned with the psychology department. They look for words that name one of seven emotions, keep the words that repeat the most, and note the moment of the school day.</p>
+      <p>Rules like these read words, not sentences, and they do not pretend otherwise. When none of the words is known, the entry stays unclassified and a teacher sorts it by hand. Of the entries above, the one about painting the wall is waiting for that.</p>
+      <p>The two screens above are rebuilt for the browser from the layout of the app and translated from Spanish. Their entries are invented, and nothing written there leaves the page.</p>
+
+      <h2>Careful with conclusions</h2>
+      <p>One bad day says little. The summary says nothing until there are five entries, and only a low average after that raises a warning. The report that the school can print says that it is not a diagnosis: it is a reason to talk with somebody, and that part belongs to people.</p>
+
+      <h2>Where it is now</h2>
+      <p>The IT department of the school took it over when my service ended. What I would keep is how it started: with what the school could not accept, before what I would have liked to build.</p>
+    </article>
+
+    <footer class="site">
+      <span>meruw.dev</span>
+      <a href="../">All notes</a>
+    </footer>
+  </div>
+</body>
+</html>

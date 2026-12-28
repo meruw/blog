@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Butterfly Effect: what more precision buys · meruw</title>
+  <meta name="description" content="Thousands of atmospheres that start almost together, and how long they stay that way.">
+  <script>try { const t = localStorage.getItem('light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../pieces.css?v=33">
+  <script src="/ident/light.js?v=7" defer></script>
+  <script src="/ident/pond.js?v=7" defer></script>
+  <script src="/ident/voxel.js?v=33" defer></script>
+  <script src="piece.js?v=33" defer></script>
+  <style>
+    .horizon { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 9.5rem; margin-top: 1.4rem; } .horizon button { all: unset; cursor: pointer; display: flex; flex-direction: column; justify-content: end; align-items: stretch; text-align: center; } .horizon i { display: block; background: var(--rule); transition: background .2s; } .horizon button:hover i { background: var(--muted); } .horizon button[aria-pressed="true"] i { background: var(--plum); } .horizon small { font: .74rem/1.6rem var(--sans); color: var(--muted); } .horizon sup { font-size: .8em; line-height: 0; } .horizon button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .said { font: 400 1.05rem/1.5 var(--serif); text-align: center; margin: .8rem 0 0; } @media (max-width: 36rem) { .horizon { gap: 2px; } .horizon small { font-size: .6rem; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="mark" href="/" aria-label="Home"><svg viewBox="0 0 13 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h1v1.02h-1zM11 0h1v1.02h-1zM1 1h2v1.02h-2zM10 1h2v1.02h-2zM1 2h3v1.02h-3zM9 2h3v1.02h-3zM1 3h11v1.02h-11zM0 4h13v1.02h-13zM0 5h3v1.02h-3zM4 5h5v1.02h-5zM10 5h3v1.02h-3zM0 6h3v1.02h-3zM4 6h5v1.02h-5zM10 6h3v1.02h-3zM0 7h6v1.02h-6zM7 7h6v1.02h-6zM1 8h11v1.02h-11zM2 9h9v1.02h-9z"/><path fill="#e58aa6" d="M6 7h1v1h-1z"/></svg></a>
+      <nav>
+        <a href="/about/">About</a>
+        <a href="../">Notes</a>
+        <a href="https://github.com/meruw">GitHub</a>
+      </nav>
+    </header>
+
+    <article class="note">
+      <h1>Butterfly Effect: what more precision buys</h1>
+      <p class="dek">Thousands of atmospheres that start almost together, and how long they stay that way.</p>
+      <p class="facts">2026 · Python, NumPy, WebGL · <a href="https://chaos.meruw.dev/">chaos.meruw.dev</a> · <a href="https://github.com/meruw/butterfly-effect">source</a></p>
+
+      <figure class="piece">
+        <div class="forecast"></div>
+        <div class="horizon" role="group" aria-label="Difference at the start"></div>
+        <p class="said" aria-live="polite"></p>
+      </figure>
+
+      <p>In 1963 Edward Lorenz reduced the weather to three equations and found that two almost equal beginnings end up in different places. Butterfly Effect shows it with thousands of atmospheres at once: they start as a single white light, and when they part, the light opens into its colours.</p>
+
+      <h2>A staircase</h2>
+      <p>The picture is beautiful, but the part that stayed with me is the row of bars above. Each one starts ten times closer than the one before, and each lasts only a little longer, always by about the same. They are computed on this page, each as an average over 24 beginnings. Measuring ten times better buys about 2.4 more units of time. Measuring a thousand times better buys about seven, not a thousand times more.</p>
+      <p>The speed at which they part has a name, the Lyapunov exponent. I measured 0.907; the accepted value is 0.906. This is also why weather services run many forecasts that begin slightly apart, and count in how many of them it rains.</p>
+
+      <h2>The butterfly plays the music</h2>
+      <p>I had “Dearly Beloved”, from Kingdom Hearts, in mind, and wrote a theme of sixteen notes of its own. One of the atmospheres plays it: each turn around the wing gives the next note, at the moment it happens. While they stay together the theme is whole. When they part, the melody begins to improvise.</p>
+
+      <h2>Drawn without a graphics card</h2>
+      <p>The video is computed on the processor alone. Each atmosphere is drawn as 400 points that follow the same path a little later than the one in front, 1.2 million in all, and what is seen is how many of them fall in each place. The version for the browser draws the same thing with the graphics card, live.</p>
+    </article>
+
+    <footer class="site">
+      <span>meruw.dev</span>
+      <a href="../">All notes</a>
+    </footer>
+  </div>
+</body>
+</html>
