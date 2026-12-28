@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lookback: what an app looked like at every commit · meruw</title>
-  <meta name="description" content="It opens each version of a web page, takes its picture and tells what changed.">
+  <meta name="description" content="How it takes the same picture twice, how it tells an insertion from a change, and what it costs to run.">
   <script>try { const t = localStorage.getItem('light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="../style.css?v=4">
-  <link rel="stylesheet" href="../pieces.css?v=37">
+  <link rel="stylesheet" href="../pieces.css?v=38">
+  <link rel="stylesheet" href="../paper.css?v=1">
   <script src="/ident/light.js?v=10" defer></script>
-  <script src="piece.js?v=37" defer></script>
+  <script src="piece.js?v=38" defer></script>
   <style>
-    .past { background: var(--bed); aspect-ratio: 1160 / 700; box-shadow: 0 0 0 1px var(--rule); } .past img { display: block; width: 100%; height: auto; } .past img[hidden] { display: none; }
+    .past { background: var(--bed); aspect-ratio: 1280 / 800; box-shadow: 0 0 0 1px var(--rule); } .past img { display: block; width: 100%; height: auto; } .past img[hidden] { display: none; }
     .when { display: block; width: min(30rem, 100%); margin: 1.3rem auto 0; accent-color: var(--plum); cursor: pointer; } .commit { font: 400 1.05rem/1.45 var(--serif); text-align: center; margin: .6rem 0 0; min-height: 1.45em; }
   </style>
 </head>
@@ -29,35 +30,162 @@
       </nav>
     </header>
 
-    <article class="note">
+    <article class="note paper">
       <h1>Lookback: what an app looked like at every commit</h1>
-      <p class="dek">It opens each version of a web page, takes its picture and tells what changed.</p>
-      <p class="facts">December 25 – 27, 2026 · TypeScript, Rust, WebAssembly · <a href="https://lookback.meruw.dev/">lookback.meruw.dev</a> · <a href="https://github.com/meruw/lookback">source</a></p>
+      <p class="dek">How it takes the same picture twice, how it tells an insertion from a change, and what it costs to run.</p>
+
+      <div class="byline">
+        <span>December 25 – 27, 2026</span>
+        <span>Version 0.6.0 · prototype</span>
+        <span>6 min read</span>
+      </div>
 
       <figure class="piece">
         <div class="past">
-          <img src="img/past-6687d8b.webp" width="1160" height="700" alt="The home page of meruw.dev at commit 6687d8b: Initial site" data-commit="Nov 30, 2026 · Initial site" hidden loading="lazy">
-          <img src="img/past-747e12f.webp" width="1160" height="700" alt="The home page of meruw.dev at commit 747e12f: Restyle home page to match the research-note style" data-commit="Nov 30, 2026 · Restyle home page to match the research-note style" hidden loading="lazy">
-          <img src="img/past-97931bb.webp" width="1160" height="700" alt="The home page of meruw.dev at commit 97931bb: Theme the site from a random palette, light or dark" data-commit="Dec 21, 2026 · Theme the site from a random palette, light or dark" hidden loading="lazy">
-          <img src="img/past-12476f7.webp" width="1160" height="700" alt="The home page of meruw.dev at commit 12476f7: Turn the home page into a cat made of characters" data-commit="Dec 21, 2026 · Turn the home page into a cat made of characters" hidden loading="lazy">
-          <img src="img/past-347a36a.webp" width="1160" height="700" alt="The home page of meruw.dev at commit 347a36a: Open on a dark night over water, and change places by popping a bubble" data-commit="Dec 26, 2026 · Open on a dark night over water, and change places by popping a bubble" hidden loading="lazy">
-          <img src="img/past-45bf792.webp" width="1160" height="700" alt="The home page of meruw.dev at commit 45bf792: Show the projects as the cat’s toys, and add a curriculum page" data-commit="Dec 27, 2026 · Show the projects as the cat’s toys, and add a curriculum page">
+          <img src="img/past-defe5ad.webp" width="1280" height="800" alt="flowers4u at commit defe5ad: Added three.js simple cube rendered onto title view" data-commit="Sep 7, 2026 · Added three.js simple cube rendered onto title view" hidden loading="lazy">
+          <img src="img/past-2784cca.webp" width="1280" height="800" alt="flowers4u at commit 2784cca: Seed, 3d qr code" data-commit="Sep 13, 2026 · Seed, 3d qr code" hidden loading="lazy">
+          <img src="img/past-15bfe64.webp" width="1280" height="800" alt="flowers4u at commit 15bfe64: Promote the animated flower field to the editor and shared gifts" data-commit="Sep 15, 2026 · Promote the animated flower field to the editor and shared gifts" hidden loading="lazy">
+          <img src="img/past-152deb2.webp" width="1280" height="800" alt="flowers4u at commit 152deb2: Add garden mountains, river cascades and bridge" data-commit="Sep 16, 2026 · Add garden mountains, river cascades and bridge" hidden loading="lazy">
+          <img src="img/past-1d2c65f.webp" width="1280" height="800" alt="flowers4u at commit 1d2c65f: Build guided gift creation with scene cameras and letter studio" data-commit="Sep 18, 2026 · Build guided gift creation with scene cameras and letter studio" hidden loading="lazy">
+          <img src="img/past-f962454.webp" width="1280" height="800" alt="flowers4u at commit f962454: feat: add hand-drawn landing and animated gift interactions" data-commit="Oct 12, 2026 · feat: add hand-drawn landing and animated gift interactions" hidden loading="lazy">
+          <img src="img/past-c5e0496.webp" width="1280" height="800" alt="flowers4u at commit c5e0496: fix: smooth landing and custom flower interactions" data-commit="Nov 1, 2026 · fix: smooth landing and custom flower interactions" hidden loading="lazy">
+          <img src="img/past-654c645.webp" width="1280" height="800" alt="flowers4u at commit 654c645: feat: keep only GitHub among the author links" data-commit="Dec 24, 2026 · feat: keep only GitHub among the author links">
         </div>
-        <input class="when" type="range" min="0" max="5" step="1" value="5" aria-label="Commit">
+        <input class="when" type="range" min="0" max="7" step="1" value="7" aria-label="Commit">
         <p class="commit" aria-live="polite"></p>
       </figure>
 
-      <p>When an assistant writes most of the code, reading every change stops being realistic, but a page that looks wrong is still easy to see. Lookback goes through the commits of a repository, opens each version in a browser, takes a picture and lists what changed. From there you can find the commit that broke something, and undo it. The pictures above are the home page of this site at six of its commits.</p>
+      <section class="abstract" aria-label="Abstract">
+        <span class="label">Abstract</span>
+        <p>When an assistant writes most of the code, nobody reads every change, but a page that looks wrong is still easy to see. Lookback opens each commit of a web application in a browser, takes a picture and lists what changed. Two things decide whether that list can be trusted: the same commit has to give the same picture every time, and a section added at the top must not mark everything below it as changed. This note describes how both are done, what an engine written in Rust changed in practice, three things that failed, and what the tool cannot do.</p>
+      </section>
 
-      <h2>Two pictures are not enough</h2>
-      <p>Comparing pictures dot by dot has a problem: add one line at the top of a page and everything below has moved, so everything looks different. Lookback first lines up the rows of both pictures, like a comparison of two texts does, and only then looks for differences. That part is written in Rust and runs in the browser.</p>
-      <p>Buttons, headings and texts are matched by what they are. A button with a new name is one change, not a button that disappeared and another that arrived.</p>
+      <div class="keyfigs">
+        <div><span class="v">24 ms</span><span class="k">Per pair of pictures, 64 ms before</span></div>
+        <div><span class="v">345</span><span class="k">Tests, on Windows, macOS and Linux</span></div>
+        <div><span class="v">190 KB</span><span class="k">The engine, as WebAssembly</span></div>
+        <div><span class="v">1</span><span class="k">Dependency to run</span></div>
+      </div>
 
-      <h2>The same picture twice</h2>
-      <p>A page with a clock is different every time it is opened. To compare versions and not moments, the clock is stopped and random numbers always come out the same. It is a small detail, and without it nothing else could be trusted.</p>
+      <nav class="toc" aria-label="Contents">
+        <span class="label">Contents</span>
+        <ol>
+          <li><a href="#setting">Setting</a></li>
+          <li><a href="#opening">Opening a version</a></li>
+          <li><a href="#twice">The same picture twice</a></li>
+          <li><a href="#changes">Telling what changed</a></li>
+          <li><a href="#engine">The engine</a></li>
+          <li><a href="#failures">What failed on the way</a></li>
+          <li><a href="#leaves">What leaves the computer</a></li>
+          <li><a href="#limits">Limits</a></li>
+        </ol>
+      </nav>
 
-      <h2>On your computer</h2>
-      <p>There is no server and no model behind it: it runs on your computer and only reads the repository unless you ask it to undo something. It is still an early version.</p>
+      <h2 id="setting"><span class="num">1</span>Setting</h2>
+      <p>Lookback is for people who build web applications with an assistant and do not read every difference in the code. It goes through the commits of a repository, opens each version, and answers a narrow question: <strong>what looks different, and which commit did it?</strong> From there one can compare two versions, follow a button through all of them, or undo a single commit. The pictures above are flowers4u at eight of its commits, from a cube to what it is today.</p>
+      <p>There is no model behind it. What changed between two pages has an exact answer, and fixed rules cost nothing and say the same every time.</p>
+
+      <h2 id="opening"><span class="num">2</span>Opening a version</h2>
+      <figure>
+        <svg class="diagram" viewBox="0 0 420 372" role="img" aria-labelledby="fig1-title fig1-desc">
+          <title id="fig1-title">How a version is opened and compared</title>
+          <desc id="fig1-desc">The commits come from GitHub. A version is served from git when its files are ready, opened at its public address when it is still published, or built on this computer when it needs a build. A browser takes its picture and lists its visible elements, and both are compared with the previous version.</desc>
+          <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z"/></marker></defs>
+          <rect class="box" x="110" y="8" width="200" height="44"/><text x="210" y="27" text-anchor="middle" font-size="13" font-weight="600">A commit</text><text class="sub" x="210" y="43" text-anchor="middle" font-size="11">from the GitHub API</text>
+          <path class="edge" d="M210 52 V72 H76 V92" marker-end="url(#arr)"/>
+          <path class="edge" d="M210 72 V92" marker-end="url(#arr)"/>
+          <path class="edge" d="M210 72 H344 V92" marker-end="url(#arr)"/>
+          <rect class="box" x="10" y="94" width="132" height="60"/><text x="76" y="121" text-anchor="middle" font-size="13" font-weight="600">Files are ready</text><text class="sub" x="76" y="137" text-anchor="middle" font-size="11">served from git</text>
+          <rect class="box" x="150" y="94" width="120" height="60"/><text x="210" y="121" text-anchor="middle" font-size="13" font-weight="600">Still published</text><text class="sub" x="210" y="137" text-anchor="middle" font-size="11">its public address</text>
+          <rect class="box" x="278" y="94" width="132" height="60"/><text x="344" y="121" text-anchor="middle" font-size="13" font-weight="600">Needs a build</text><text class="sub" x="344" y="137" text-anchor="middle" font-size="11">only with --build</text>
+          <path class="edge" d="M76 154 V174 H344 V154"/>
+          <path class="edge" d="M210 154 V194" marker-end="url(#arr)"/>
+          <rect class="box" x="90" y="196" width="240" height="58"/><text x="210" y="214.5" text-anchor="middle" font-size="13" font-weight="600">Browser</text><text class="sub" x="210" y="230.5" text-anchor="middle" font-size="11">a picture, and a list of</text><text class="sub" x="210" y="245.5" text-anchor="middle" font-size="11">what can be seen</text>
+          <path class="edge" d="M210 254 V284" marker-end="url(#arr)"/>
+          <rect class="box" x="90" y="286" width="240" height="58"/><text x="210" y="304.5" text-anchor="middle" font-size="13" font-weight="600">Compared with the version before</text><text class="sub" x="210" y="320.5" text-anchor="middle" font-size="11">elements by what they are,</text><text class="sub" x="210" y="335.5" text-anchor="middle" font-size="11">the rest by picture</text>
+        </svg>
+        <figcaption><b>Figure 1.</b> From a commit to a list of changes. Only the third way runs code of the project, so it has to be asked for.</figcaption>
+      </figure>
+      <p>Files are read from a bare clone, without checking out old commits. Every version gets an address of its own, so that two of them cannot read each other’s data. Commits that did not touch the files of the application are skipped, and every result is kept, so a second visit only looks at what is new.<sup class="fn"><a href="#ref-1">1</a></sup></p>
+
+      <h2 id="twice"><span class="num">3</span>The same picture twice</h2>
+      <p>If the same commit gave two different pictures, no difference between two commits would mean anything. So a page is opened under fixed conditions:</p>
+      <ul>
+        <li><strong>The time.</strong> The clock of the page says noon on the day of the commit, and its timers only advance when they are told to.</li>
+        <li><strong>Chance.</strong> Random numbers always come out the same.</li>
+        <li><strong>Patience.</strong> A picture counts when two in a row are identical.</li>
+        <li><strong>Length.</strong> Pages that load as one scrolls are taken a screen at a time, up to ten, and joined. A header that stays on screen is kept once.</li>
+      </ul>
+
+      <h2 id="changes"><span class="num">4</span>Telling what changed</h2>
+      <p>On each page Lookback lists the buttons, fields, headings, links, images and texts that can be seen, with their place, size and colour, and matches them with the list of the version before. A button with a new name is then one change, and not a button that went away and another that came. Only what this list does not explain is left to the picture.</p>
+      <p>It also remembers which files each page loaded. If a commit touched none of them, a difference cannot come from it, and it is not blamed. If a version could not be opened, the next one says that the change may belong to either.</p>
+      <p>flowers4u is a good example. Of its 247 commits, 29 changed how it looks. One of November, meant to make the entrance smoother, left the page almost empty; it is the seventh picture above. Lookback said of it: “Most of the first screen moved out of view”. Of the next commit it said that most of the first screen came back.</p>
+
+      <h2 id="engine"><span class="num">5</span>The engine</h2>
+      <p>Comparing two pictures dot by dot marks everything below a new banner as changed, because everything moved. The engine works in four steps:</p>
+      <ol>
+        <li><strong>Line up.</strong> The rows of both pages are matched, like the lines of two texts, and only rows without a partner go on.</li>
+        <li><strong>Count.</strong> The dots that look different are counted, leaving out the smoothing of edges. The result is the same as that of <em>pixelmatch</em>, and the tests check it.<sup class="fn"><a href="#ref-2">2</a></sup></li>
+        <li><strong>Look for what moved.</strong> Each block of the new picture is searched for in the old one.</li>
+        <li><strong>Group.</strong> What is left becomes areas that were added, removed or changed. Those that a changed element already explains are dropped.</li>
+      </ol>
+      <figure>
+        <div class="chart" role="img" aria-label="Time to compare one pair of pictures: JavaScript libraries, counting only, 64 milliseconds; engine in Rust, all four steps, 24 milliseconds.">
+          <div class="row"><span class="lab">JavaScript libraries<small>counting only</small></span><span class="track"><span class="fill" style="width: calc(1.000 * (100% - 3.5rem))"></span><span class="val">64 ms</span></span></div>
+          <div class="row now"><span class="lab">Engine in Rust<small>all four steps</small></span><span class="track"><span class="fill" style="width: calc(0.375 * (100% - 3.5rem))"></span><span class="val">24 ms</span></span></div>
+        </div>
+        <figcaption><b>Figure 2.</b> Time for each pair of pictures, over 133 pairs.</figcaption>
+      </figure>
+      <p>What a person notices is smaller. Opening a project of 26 commits again went from 3.2 to 2.4 seconds, and in a first run over ten commits 79% of the time is spent waiting for the browser, Git and GitHub, which no language makes faster. The better reason to keep the engine is the third step, which was not possible before.</p>
+      <p>It is written in Rust without dependencies and ships as 190 KB of WebAssembly, so nobody needs Rust to use Lookback. The program itself has one dependency, the library that drives the browser already installed.</p>
+
+      <h2 id="failures"><span class="num">6</span>What failed on the way</h2>
+      <h3><span class="num">6.1</span>One picture in sixty</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>About one picture in sixty was different from its twin, with nothing changed in the page.</dd>
+        <dt>Cause</dt><dd>The clock was started and then stopped. A few real milliseconds slipped in between, and on a busy computer an animation could lose a frame.</dd>
+        <dt>Fix</dt><dd>The clock is stopped without ever being started.</dd>
+      </dl>
+
+      <h3><span class="num">6.2</span>Passwords in recordings</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>None. A full review of the project before version 0.5.0 found it.</dd>
+        <dt>Cause</dt><dd>For applications with a login, Lookback writes down once what the server answers and plays it back to every version. Keys and signatures were taken out of that recording. What somebody types into a password field was not looked for everywhere it could end up.</dd>
+        <dt>Fix</dt><dd>What is typed there is remembered until the end of the recording, only to take it out in every form in which it could have been written. Older recordings are cleaned when they are read.</dd>
+      </dl>
+
+      <h3><span class="num">6.3</span>A question that was never answered</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>The list of change requests stayed empty from version 0.3.</dd>
+        <dt>Cause</dt><dd>A brace was missing in the question to GitHub, which refused it.</dd>
+        <dt>Fix</dt><dd>The brace. The other tests answer in the place of GitHub, so none of them could notice; one now reads the questions themselves.</dd>
+      </dl>
+
+      <h2 id="leaves"><span class="num">7</span>What leaves the computer</h2>
+      <p>Lookback runs on one’s own computer, without a server, and only reads. It writes to GitHub when it is asked to, with an option for each kind of writing, and it goes through the GitHub CLI, so it never sees the key of the account.</p>
+      <p>While a picture is taken the browser has no way out. Lookback fetches the styles, scripts, fonts and images that the page asks for, and blocks everything else, analytics and forms included, so that looking at an old version does not send anything on its behalf. The exception is <code>--build</code>: it runs the code of the project, without a sandbox, and belongs to repositories one trusts.</p>
+
+      <h2 id="limits"><span class="num">8</span>Limits</h2>
+      <p>Version 0.6.0 is a prototype. These are the limits that matter most:</p>
+      <ul>
+        <li>Sites made by a server, and those of Jekyll or Hugo, cannot be opened.</li>
+        <li>Animations are not captured, and pictures end after ten screens.</li>
+        <li>Something that moves sideways and down at once is told as changed.</li>
+        <li>Content that is random, or comes from another site, can still show up as a change.</li>
+        <li>Old deployments are often private or gone, and those versions need a build.</li>
+      </ul>
+
+      <p>Source code: <a href="https://github.com/meruw/lookback">github.com/meruw/lookback</a>. There is a demo at <a href="https://lookback.meruw.dev/">lookback.meruw.dev</a>.</p>
+
+      <hr>
+      <section class="references" aria-label="References">
+        <h2>References</h2>
+        <ol>
+          <li id="ref-1">Lookback. <em>How it works</em>: capture, comparison, measurements and limits. <a href="https://github.com/meruw/lookback/blob/main/docs/how-it-works.md">docs/how-it-works.md</a></li>
+          <li id="ref-2">Mapbox. <em>pixelmatch</em>, a library that compares images (ISC license). <a href="https://github.com/mapbox/pixelmatch">github.com/mapbox/pixelmatch</a></li>
+        </ol>
+      </section>
     </article>
 
     <footer class="site">

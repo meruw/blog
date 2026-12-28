@@ -1,4 +1,4 @@
-/* meruw.dev: the home page at six of its commits, for the note about Lookback. The pictures are real; the slider goes through them. */
+/* meruw.dev: flowers4u at eight of its commits, for the note about Lookback. The pictures are real; the slider goes through them. */
 (function () {
   'use strict';
   const range = document.querySelector('.when'), pictures = [...document.querySelectorAll('.past img')], said = document.querySelector('.commit');

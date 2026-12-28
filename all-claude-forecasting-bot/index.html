@@ -5,22 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An all-Claude forecasting bot for Metaculus FutureEval · meruw</title>
   <meta name="description" content="A working note on adapting an open-source Metaculus forecasting bot to a Claude-only ensemble: architecture, measured cost per forecast, six failure modes found in production, and the first scored results.">
+  <script>try { const t = localStorage.getItem('light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../pieces.css?v=38">
+  <link rel="stylesheet" href="../paper.css?v=1">
+  <script src="/ident/light.js?v=10" defer></script>
 </head>
 <body>
   <div class="wrap">
     <header class="site">
-      <a class="name" href="/">meruw</a>
+      <a class="mark" href="/" aria-label="Home"><svg viewBox="0 0 13 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h1v1.02h-1zM11 0h1v1.02h-1zM1 1h2v1.02h-2zM10 1h2v1.02h-2zM1 2h3v1.02h-3zM9 2h3v1.02h-3zM1 3h11v1.02h-11zM0 4h13v1.02h-13zM0 5h3v1.02h-3zM4 5h5v1.02h-5zM10 5h3v1.02h-3zM0 6h3v1.02h-3zM4 6h5v1.02h-5zM10 6h3v1.02h-3zM0 7h6v1.02h-6zM7 7h6v1.02h-6zM1 8h11v1.02h-11zM2 9h9v1.02h-9z"/><path fill="#e58aa6" d="M6 7h1v1h-1z"/></svg></a>
       <nav>
-        <a href="../">Writing</a>
+        <a href="/about/">About</a>
+        <a href="../">Notes</a>
         <a href="https://github.com/meruw">GitHub</a>
       </nav>
     </header>
 
-    <article>
+    <article class="note paper">
       <h1>An all-Claude forecasting bot for Metaculus FutureEval</h1>
       <p class="dek">Architecture, measured cost per forecast, six failure modes found in production, and the first scored results.</p>
 
@@ -174,7 +179,7 @@
 
       <div class="table-scroll">
         <table>
-          <caption style="caption-side: bottom; text-align: left; font: 0.8rem/1.5 var(--sans); color: var(--ink-2); padding-top: 0.6rem;"><b style="color: var(--ink);">Table 1.</b> Tokens and cost per role for the same run.</caption>
+          <caption><b>Table 1.</b> Tokens and cost per role for the same run.</caption>
           <thead><tr><th>Role</th><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Cost</th></tr></thead>
           <tbody>
             <tr><td>Forecaster</td><td>Fable 5.2 (low)</td><td class="num">13,864</td><td class="num">1,645</td><td class="num">$0.177</td></tr>
@@ -298,7 +303,7 @@
 
     <footer class="site">
       <span>meruw.dev</span>
-      <a href="../">All writing</a>
+      <a href="../">All notes</a>
     </footer>
   </div>
 </body>

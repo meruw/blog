@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CATsoup Publisher: sending a video once · meruw</title>
+  <meta name="description" content="A desktop tool that sends the videos of an animation channel to four platforms, and what it does when nobody can say whether one arrived.">
+  <script>try { const t = localStorage.getItem('light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../pieces.css?v=38">
+  <link rel="stylesheet" href="../paper.css?v=1">
+  <script src="/ident/light.js?v=10" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="mark" href="/" aria-label="Home"><svg viewBox="0 0 13 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h1v1.02h-1zM11 0h1v1.02h-1zM1 1h2v1.02h-2zM10 1h2v1.02h-2zM1 2h3v1.02h-3zM9 2h3v1.02h-3zM1 3h11v1.02h-11zM0 4h13v1.02h-13zM0 5h3v1.02h-3zM4 5h5v1.02h-5zM10 5h3v1.02h-3zM0 6h3v1.02h-3zM4 6h5v1.02h-5zM10 6h3v1.02h-3zM0 7h6v1.02h-6zM7 7h6v1.02h-6zM1 8h11v1.02h-11zM2 9h9v1.02h-9z"/><path fill="#e58aa6" d="M6 7h1v1h-1z"/></svg></a>
+      <nav>
+        <a href="/about/">About</a>
+        <a href="../">Notes</a>
+        <a href="https://github.com/meruw">GitHub</a>
+      </nav>
+    </header>
+
+    <article class="note paper">
+      <h1>CATsoup Publisher: sending a video once</h1>
+      <p class="dek">A desktop tool that sends the videos of an animation channel to four platforms, and what it does when nobody can say whether one arrived.</p>
+
+      <div class="byline">
+        <span>November 4 – 13, 2026</span>
+        <span>In use</span>
+        <span>6 min read</span>
+      </div>
+
+      <section class="abstract" aria-label="Abstract">
+        <span class="label">Abstract</span>
+        <p>Sending a video to four platforms is the easy part. The hard part is the answer that does not come: an upload that may or may not have arrived. Repeating it can publish the video twice, and giving up can leave it out. Publisher writes a receipt before each upload and holds the ones in doubt instead of repeating them. In November 2026 it published 248 posts from 66 videos. Six uploads ended in doubt and one failed. This note describes what an approval covers, how the receipts work, what they showed in a month of use, and three failures that only appeared with real accounts.</p>
+      </section>
+
+      <div class="keyfigs">
+        <div><span class="v">248</span><span class="k">Posts published in November 2026</span></div>
+        <div><span class="v">66</span><span class="k">Videos, in two languages</span></div>
+        <div><span class="v">6</span><span class="k">Uploads held in doubt</span></div>
+        <div><span class="v">129</span><span class="k">Tests in Go</span></div>
+      </div>
+
+      <nav class="toc" aria-label="Contents">
+        <span class="label">Contents</span>
+        <ol>
+          <li><a href="#setting">Setting</a></li>
+          <li><a href="#approval">An approval is for one thing</a></li>
+          <li><a href="#receipt">One receipt for each attempt</a></li>
+          <li><a href="#results">A month of use</a></li>
+          <li><a href="#failures">What failed in use</a></li>
+          <li><a href="#safety">Accounts</a></li>
+          <li><a href="#trends">Before a video</a></li>
+          <li><a href="#limits">Limits</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="setting"><span class="num">1</span>Setting</h2>
+      <p>CATsoup is an animation channel in Spanish and English. Every video goes to YouTube, Instagram, Facebook and TikTok, each with its own account for each language, its own text and its own rules. By hand that means copying the same things many times, and the mistakes are public: the wrong language in the wrong account, or the same video twice.</p>
+      <p>Publisher is a program for Windows that I wrote for that work. It shows the video beside its text, asks for an approval, and sends it. It is written in Go, with an interface in Vue and a database in one file, and nothing of it runs on a server.</p>
+
+      <h2 id="approval"><span class="num">2</span>An approval is for one thing</h2>
+      <p>What is approved is not a video but a combination: one file, one text and one account. The file is known by its contents and the text by its revision. Changing a word withdraws the approval, and so does a new version of the video.</p>
+      <p>The approval is checked twice, when somebody presses the button and again inside the operation of the database that reserves the upload. Between those two moments it can be withdrawn, and then nothing is sent. Right before sending, the program also asks somebody to confirm the language of what is about to leave.</p>
+
+      <h2 id="receipt"><span class="num">3</span>One receipt for each attempt</h2>
+      <figure>
+        <svg class="diagram" viewBox="0 0 420 322" role="img" aria-labelledby="fig1-title fig1-desc">
+          <title id="fig1-title">What can happen to an upload</title>
+          <desc id="fig1-desc">An approved post reserves a receipt before anything is sent. The platform may confirm it, and then it is closed; it may confirm that it failed, and then there can be one more attempt; anything else, an error or silence, leaves it held until a person has looked.</desc>
+          <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z"/></marker></defs>
+          <rect class="box" x="110" y="8" width="200" height="44"/><text x="210" y="27" text-anchor="middle" font-size="13" font-weight="600">Approved post</text><text class="sub" x="210" y="43" text-anchor="middle" font-size="11">file, text and account</text>
+          <path class="edge" d="M210 52 V82" marker-end="url(#arr)"/>
+          <rect class="box" x="110" y="84" width="200" height="44"/><text x="210" y="103" text-anchor="middle" font-size="13" font-weight="600">Receipt reserved</text><text class="sub" x="210" y="119" text-anchor="middle" font-size="11">before anything is sent</text>
+          <path class="edge" d="M210 128 V152 H76 V176" marker-end="url(#arr)"/>
+          <path class="edge" d="M210 152 V176" marker-end="url(#arr)"/>
+          <path class="edge" d="M210 152 H344 V176" marker-end="url(#arr)" stroke-dasharray="3 3"/>
+          <rect class="box" x="10" y="178" width="132" height="52"/><text x="76" y="201" text-anchor="middle" font-size="13" font-weight="600">Confirmed</text><text class="sub" x="76" y="217" text-anchor="middle" font-size="11">by the platform</text>
+          <rect class="box" x="150" y="178" width="120" height="52"/><text x="210" y="201" text-anchor="middle" font-size="13" font-weight="600">It failed</text><text class="sub" x="210" y="217" text-anchor="middle" font-size="11">and it says so</text>
+          <rect class="box" x="278" y="178" width="132" height="52"/><text x="344" y="201" text-anchor="middle" font-size="13" font-weight="600">Anything else</text><text class="sub" x="344" y="217" text-anchor="middle" font-size="11">an error, or silence</text>
+          <path class="edge" d="M76 230 V260" marker-end="url(#arr)"/>
+          <path class="edge" d="M210 230 V260" marker-end="url(#arr)"/>
+          <path class="edge" d="M344 230 V260" marker-end="url(#arr)" stroke-dasharray="3 3"/>
+          <rect class="box" x="10" y="262" width="132" height="52"/><text x="76" y="285" text-anchor="middle" font-size="13" font-weight="600">Closed</text><text class="sub" x="76" y="301" text-anchor="middle" font-size="11">cannot be sent again</text>
+          <rect class="box" x="150" y="262" width="120" height="52"/><text x="210" y="285" text-anchor="middle" font-size="13" font-weight="600">Open</text><text class="sub" x="210" y="301" text-anchor="middle" font-size="11">to a new attempt</text>
+          <rect class="box" x="278" y="262" width="132" height="52"/><text x="344" y="285" text-anchor="middle" font-size="13" font-weight="600">Held</text><text class="sub" x="344" y="301" text-anchor="middle" font-size="11">until somebody looks</text>
+        </svg>
+        <figcaption><b>Figure 1.</b> The three ends of an upload. The third one (dashed) is the reason for the receipts.</figcaption>
+      </figure>
+      <p>Sending a file and learning that it arrived are two different things. A platform can take a video whole and lose the answer on the way back. A program that repeats after every error publishes that video twice, and one that never repeats leaves it out.</p>
+      <p>So a receipt is written before the first byte leaves. It is known by the platform, the account and the contents of the video, and the database does not accept a second one like it. A confirmation closes it. Every error leaves it <em>in doubt</em>, unless the platform itself says that the upload failed, and there it stays until a person has looked at the account and says what is there.<sup class="fn"><a href="#ref-1">1</a></sup></p>
+      <p>The program does not send again what is in doubt. There is one exception, with a limit: when Instagram answers that it received zero bytes, the file goes once more into that same upload, never into a new one.</p>
+
+      <h2 id="results"><span class="num">4</span>A month of use</h2>
+      <div class="table-scroll">
+        <table>
+          <caption><b>Table 1.</b> The last state of every receipt between November 7 and 23, 2026. 66 videos, in Spanish and in English.</caption>
+          <thead><tr><th scope="col">Platform</th><th scope="col" class="num">Published</th><th scope="col" class="num">In the inbox</th><th scope="col" class="num">In doubt</th><th scope="col" class="num">Failed</th></tr></thead>
+          <tbody>
+            <tr><td>YouTube</td><td class="num">63</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+            <tr><td>Facebook</td><td class="num">62</td><td class="num">–</td><td class="num">4</td><td class="num">–</td></tr>
+            <tr><td>TikTok</td><td class="num">62</td><td class="num">4</td><td class="num">–</td><td class="num">–</td></tr>
+            <tr><td>Instagram</td><td class="num">61</td><td class="num">–</td><td class="num">2</td><td class="num">1</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Total</th><td class="num">248</td><td class="num">4</td><td class="num">6</td><td class="num">1</td></tr></tfoot>
+        </table>
+      </div>
+      <p>248 of 259 receipts ended published. Four more reached the inbox of TikTok, where a person finishes the post on the phone. One failed for good, and six are in doubt: something went wrong on the way to Facebook or Instagram, and no answer says whether the video is there. With a program that repeats by itself, those six are the ones that could have come out twice.</p>
+      <p>This counts receipts of the platforms, not what people saw. A receipt says what was answered at that moment, and nobody checks later whether the post is still there.</p>
+
+      <h2 id="failures"><span class="num">5</span>What failed in use</h2>
+      <h3><span class="num">5.1</span>Videos that arrived empty</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>Some uploads to Instagram ended with an error that said the file was missing, with zero bytes received.</dd>
+        <dt>Cause</dt><dd>Unknown. It happened again when the file was sent once more, with a copy encoded from the start, and over an older version of the protocol.</dd>
+        <dt>Fix</dt><dd>The other way around. For at most fifteen minutes, Publisher offers that one file at a random address, and Instagram comes for it. It is off until somebody turns it on, because during those minutes whoever knew the address could see the video.<sup class="fn"><a href="#ref-2">2</a></sup></dd>
+      </dl>
+
+      <h3><span class="num">5.2</span>A program closed in the middle</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>A receipt that says “sending” with nobody sending.</dd>
+        <dt>Cause</dt><dd>The computer was turned off, or the program was closed by force. The platform may have received everything, or nothing.</dd>
+        <dt>Fix</dt><dd>After thirty minutes the receipt becomes one in doubt. It keeps its reference, so the platform can be asked about that same upload, and it is never taken for a failure.</dd>
+      </dl>
+
+      <h3><span class="num">5.3</span>A video that was accepted and did not appear</h3>
+      <dl class="finding">
+        <dt>Symptom</dt><dd>TikTok confirmed that a video was in the inbox, and the phone showed nothing.</dd>
+        <dt>Cause</dt><dd>The confirmation is about the transfer. The notice on the phone can come much later, and sending again brings two.</dd>
+        <dt>Fix</dt><dd>A monitor asks for the state of each video, also after the program is opened again, and it can only ask. To send again one has to put the old receipt away and accept that both may arrive.</dd>
+      </dl>
+
+      <h2 id="safety"><span class="num">6</span>Accounts</h2>
+      <p>The keys of the accounts are encrypted for the Windows user, and signing in happens in the browser of the system, never inside the window of the program, which cannot open pages from outside. The log has a fixed set of words: it says at which step something failed and with which number, and it has no place for a key, an address or a name.</p>
+
+      <h2 id="trends"><span class="num">7</span>Before a video</h2>
+      <p>A second program, Trends, is for the step before: looking for what to make. It searches YouTube and reads the topics that Google publishes by country, and turns a reference into notes and a short brief. It shows the figures that each source gives, with their date, and leaves an empty space where there is none. There is no score of what will do well, because nothing in that data says it.<sup class="fn"><a href="#ref-3">3</a></sup></p>
+
+      <h2 id="limits"><span class="num">8</span>Limits</h2>
+      <ul>
+        <li><strong>Exactly once cannot be promised.</strong> It depends on platforms that sometimes do not answer. What can be promised is to stop and say so.</li>
+        <li><strong>The computer has to be on.</strong> There is no server behind it, and what was waiting when the program closed is not sent later.</li>
+        <li><strong>One person, one computer.</strong> Working with others would need accounts, a server and another database.</li>
+        <li><strong>Rules change.</strong> Each platform has its own, and most of the repairs of November were about them.</li>
+      </ul>
+
+      <p>Source code: <a href="https://github.com/meruw/catsoup-publisher">github.com/meruw/catsoup-publisher</a>. The guides are at <a href="https://publisher.meruw.dev/">publisher.meruw.dev</a>.</p>
+
+      <hr>
+      <section class="references" aria-label="References">
+        <h2>References</h2>
+        <ol>
+          <li id="ref-1">CATsoup Publisher. <em>Uploads</em>: states, receipts and recovery. <a href="https://github.com/meruw/catsoup-publisher/blob/main/docs/guides/Uploads.md">docs/guides/Uploads.md</a></li>
+          <li id="ref-2">CATsoup Publisher. <em>Meta setup</em>: optional temporary HTTPS uploads. <a href="https://github.com/meruw/catsoup-publisher/blob/main/docs/guides/Meta.md">docs/guides/Meta.md</a></li>
+          <li id="ref-3">CATsoup Trends. <em>README</em>: sources, data and privacy. <a href="https://github.com/meruw/catsoup-trends">github.com/meruw/catsoup-trends</a></li>
+        </ol>
+      </section>
+    </article>
+
+    <footer class="site">
+      <span>meruw.dev</span>
+      <a href="../">All notes</a>
+    </footer>
+  </div>
+</body>
+</html>
