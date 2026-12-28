@@ -26,11 +26,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="../style.css?v=4">
-  <link rel="stylesheet" href="../pieces.css?v=39">
+  <link rel="stylesheet" href="../pieces.css?v=41">
   <script src="/ident/light.js?v=11" defer></script>
   <script src="/ident/pond.js?v=10" defer></script>
-  <script src="/ident/voxel.js?v=39" defer></script>
-  <script src="piece.js?v=39" defer></script>
+  <script src="/ident/voxel.js?v=41" defer></script>
+  <script src="piece.js?v=41" defer></script>
   <style>
     .bar { width: 100%; max-width: 46rem; margin: 1rem auto 0; border: 0; table-layout: fixed; } .bar th { width: 4.6rem; font: 500 .82rem/1.2 var(--sans); padding: .15rem 0; } .bar small { display: block; color: var(--muted); font-weight: 400; } .bar td { padding: .15rem 1px; }
     .bar td button { all: unset; box-sizing: border-box; display: block; width: 100%; height: 1.9rem; cursor: pointer; background: var(--bed); border-bottom: 3px solid transparent; } .bar td:nth-child(4n + 2) button { border-left: 2px solid var(--rule); } .bar td button:hover { background: var(--rule); } .bar td button[aria-pressed="true"] { background: var(--plum); } .bar tr:nth-child(2) td button[aria-pressed="true"] { background: var(--rose); } .bar tr:nth-child(3) td button[aria-pressed="true"] { background: #6fa8dc; } .bar td button.now { border-bottom-color: var(--ink); } .bar td button:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
@@ -67,16 +67,44 @@
 
       <p>Give Oniria a song from your computer and a cat goes for a walk along it. The drums put things in its way, and you press a key when it reaches each one. I wanted it to feel as exact as osu! or Taiko no Tatsujin, and as calm as going for a walk.</p>
 
+      <h2>It began as a tunnel</h2>
+      <p>The first idea was a rhythm game that makes its levels from any song, with a psychedelic look. I nearly made it a web page, but in a rhythm game nothing matters more than the time between a sound and a key, and a real program handles that much better than a browser. So it is C++, with raylib.</p>
+      <p>The first version flew the notes out of a kaleidoscope. It worked, and it did not look good at all: thin noisy lines on black, hardly any colour, no sense of being anywhere. So I kept what listened to the music and threw away what one looked at. The four lanes became four things to do. The loudness of the song became hills. The day goes from afternoon to night while the song plays. And a cat walks through it.</p>
+      <p>The name came before the cats.</p>
+      <div class="shots two"><img src="img/first-day.webp" width="960" height="540" loading="lazy" alt="The first version with a cat: a low-poly path in the afternoon."><img src="img/first-night.webp" width="960" height="540" loading="lazy" alt="The same path at night, near the end of the song."></div>
+
+      <h2>One very long day</h2>
+      <p>Seventeen commits have the date of November 13. That day the game got its sounds, five places and then fifteen, seven cats, a wardrobe, a shop, a room to decorate, a first lesson, and a robot that plays it by pressing real keys.</p>
+      <p>The cat took several tries. The first was two stretched balls on four boxes. The next had a long snout and long legs, and it was a fox. When it was a cat at last, it was correct and not cute. What fixed it was mostly proportion: a head almost as big as the body, large eyes set low and wide, short legs with big paws, and the face turned a little so that both eyes look at you. The first cheeks stuck out like bricks.</p>
+      <p>Many things went wrong. The colours of the night turned the snow bright violet. Palm trees leaned right across the path. The first time the room was drawn it came out as an empty purple screen, all for one forgotten line. And the menu alone used more than a whole core of the processor, a story that continues in <a href="../hard-parts/#the-thread-that-never-woke-up">The hard parts</a>.</p>
+      <div class="shots two"><img src="img/second-cat.webp" width="960" height="540" loading="lazy" alt="The second cat: correct, with a long body."><img src="img/kitten.webp" width="960" height="540" loading="lazy" alt="The kitten: a big head, low eyes and short legs, trying on a flower crown."></div>
+
       <h2>Listening for beginnings</h2>
       <p>A song is not a list of notes, only a wave. Oniria cuts it into short windows, one every eight milliseconds, and looks at how much energy has just appeared in the low, the middle and the high sounds. Where it rises suddenly, something was struck.</p>
-      <p>What kind of thing it was decides what the cat finds. Strong lows are a kick, and a kick is a log. Strong middles are a snare, and a snare is a ball of yarn. The rest is light, and light things are butterflies. The same sound always asks for the same key, so a pattern in the song becomes a pattern in your hands. The bar above is there to be written; in the game nobody writes it, it is found in the song.</p>
+      <p>What kind of thing it was decides what the cat finds. Strong lows are a kick, and a kick is a log. Strong middles are a snare, and a snare is a ball of yarn. The rest is light, and light things are butterflies. The bar at the top of this page is there to be written; in the game nobody writes it, it is found in the song.</p>
+
+      <h2>It was not a rhythm game yet</h2>
+      <p>On December 2 the devlog of the game says it plainly: it did not feel like a rhythm game. The movements of the cat reached their peak late, so every hit looked slow. The key for each note came from its pitch and was shuffled again in every phrase, so the same kick could ask for one key now and another in the next bar. And the steps of the cat had nothing to do with the music.</p>
+      <p>So the levels were built again on the beat, bar by bar, and each kind of sound always asks for the same thing. A plain bar of drums now plays as hop, bat, hop, bat, the way a hand expects. The animations strike at once and settle afterwards. The cat walks in time.</p>
+      <p>The game also learned to find the key of a song, so that its own sounds would sit inside the music. The first thing it decided was that the demo song was in E minor. It is in A minor.</p>
+      <div class="shots two"><img src="img/lanterns.webp" width="960" height="540" loading="lazy" alt="The lantern festival, one of the fifteen places."><img src="img/timing.webp" width="960" height="540" loading="lazy" alt="A page after the song, with a dot for every hit, early or late."></div>
+
+      <h2>Songs that were not made for it</h2>
+      <p>Until then I had tried it with simple songs. With real electronic music it stopped recognising a kick, and it heard one song at 116 beats a minute instead of 174. That repair has <a href="../hard-parts/#real-songs">its own story</a>. What came with it matters more when you play: a song repeats its groove for eight or sixteen bars, and the level did not. Now bars that sound alike share one pattern, so you can learn a level the way you learn a song.</p>
+      <p>Then the levels got a shape. While the music rises, the notes come faster and faster. The last beat before a drop is left empty, so that you hold your breath.</p>
 
       <h2>Following a voice</h2>
-      <p>Drums start all at once; a voice swells and slides from one note to the next. For the melody the game first follows the line of the voice and only then cuts it into notes. When somebody sings, the keys go up and down with the tune.</p>
+      <p>The levels followed the drums and lost the tune. I measured it with songs whose melody I knew note by note: on the middle difficulty only about a third of it reached the level, and the keys went up when the tune went up about as often as a coin would.</p>
+      <p>Drums start all at once; a voice swells, wavers and slides from one note to the next. So the game first follows the line of the voice, like a finger along a drawing, and only then cuts it into notes. When somebody sings, that part of the level belongs to the melody, and the keys go up and down with it. Where a third of the tune used to be, there is now about 60%, and over 80% on the hardest level.</p>
 
       <h2>Being fair</h2>
-      <p>A hit counts as perfect within 45 milliseconds, so the clock matters more than the drawing. On Windows every key is stamped with its time when the system delivers it, not when the next picture is drawn. In the demo song, where the true times are known, the notes it finds are three milliseconds from the grid on average.</p>
-      <p>All of it happens on your computer. The music never leaves it.</p>
+      <p>A hit counts as perfect within 45 milliseconds, so the clock matters more than the drawing. On Windows every key is stamped with its time when the system delivers it, not when the next picture is drawn. In the demo song, where the true times are known, the notes it finds are three milliseconds from the grid on average. And since every pair of headphones is late in its own way, you can tap along with a tick and the game works out how late yours are.</p>
+
+      <h2>Your own songs</h2>
+      <p>I had said no to the browser on the first day. On December 3 the real game was running in one, about a megabyte that waits until you press Start. It only had the demo song, which missed the point of a game about your music, so on the 21st it learned to open yours. The page reads the file and hands it to the game, and it is gone when you close it. The music never leaves your computer.</p>
+      <p>That same day came a second way to play, with only two buttons, one for each paw, and a toy mouse that leaps over the cat and has to be caught on the other side.</p>
+      <div class="shots two"><img src="img/songs.webp" width="960" height="540" loading="lazy" alt="The screen where a song is chosen, with the cat waiting beside it."><img src="img/two-paws.webp" width="960" height="540" loading="lazy" alt="Two Paws: the cat on a flying cushion, with toys coming from both sides."></div>
+      <p>Every step of this is told day by day in the <a href="https://oniria.meruw.dev/devlog.html">devlog</a> of the game, with what went wrong included.</p>
     </article>
 
     <footer class="site">

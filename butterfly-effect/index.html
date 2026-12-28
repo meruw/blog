@@ -26,11 +26,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="../style.css?v=4">
-  <link rel="stylesheet" href="../pieces.css?v=39">
+  <link rel="stylesheet" href="../pieces.css?v=41">
   <script src="/ident/light.js?v=11" defer></script>
   <script src="/ident/pond.js?v=10" defer></script>
-  <script src="/ident/voxel.js?v=39" defer></script>
-  <script src="piece.js?v=39" defer></script>
+  <script src="/ident/voxel.js?v=41" defer></script>
+  <script src="piece.js?v=41" defer></script>
   <style>
     .horizon { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 9.5rem; margin-top: 1.4rem; } .horizon button { all: unset; cursor: pointer; display: flex; flex-direction: column; justify-content: end; align-items: stretch; text-align: center; } .horizon i { display: block; background: var(--rule); transition: background .2s; } .horizon button:hover i { background: var(--muted); } .horizon button[aria-pressed="true"] i { background: var(--plum); } .horizon small { font: .74rem/1.6rem var(--sans); color: var(--muted); } .horizon sup { font-size: .8em; line-height: 0; } .horizon button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
     .said { font: 400 1.05rem/1.5 var(--serif); text-align: center; margin: .8rem 0 0; } @media (max-width: 36rem) { .horizon { gap: 2px; } .horizon small { font-size: .6rem; } }
@@ -60,15 +60,30 @@
 
       <p>In 1963 Edward Lorenz reduced the weather to three equations and found that two almost equal beginnings end up in different places. Butterfly Effect shows it with thousands of atmospheres at once: they start as a single white light, and when they part, the light opens into its colours.</p>
 
+      <h2>One evening</h2>
+      <p>The first commit is from November 9, at eight minutes to five in the afternoon: a program that follows 3,000 atmospheres, each with its own colour, that begin a millionth apart. A quarter of an hour later they had a sound. Before half past five they were also a web page. By a quarter to nine there was a video with a story, music in twelve keys, two languages, and an address of its own. Nineteen commits, one evening.</p>
+      <p>The idea fits in one line: if you add up every colour, you get white. So as long as the atmospheres agree there is one white light, and the moment they stop agreeing you see it, without a single number.</p>
+      <div class="shots two"><img src="img/white.webp" width="960" height="584" loading="lazy" alt="The atmospheres while they are together: one white line that begins to open into colours."><img src="img/spectrum.webp" width="960" height="584" loading="lazy" alt="The atmospheres after they part: a butterfly of every colour."></div>
+
       <h2>A staircase</h2>
-      <p>The picture is beautiful, but the part that stayed with me is the row of bars above. Each one starts ten times closer than the one before, and each lasts only a little longer, always by about the same. They are computed on this page, each as an average over 24 beginnings. Measuring ten times better buys about 2.4 more units of time. Measuring a thousand times better buys about seven, not a thousand times more.</p>
-      <p>The speed at which they part has a name, the Lyapunov exponent. I measured 0.907; the accepted value is 0.906. This is also why weather services run many forecasts that begin slightly apart, and count in how many of them it rains.</p>
+      <p>The picture is beautiful, but the part that stayed with me is the row of bars at the top of this page. Each one starts ten times closer than the one before, and each lasts only a little longer, always by about the same. They are computed here, each as an average over 24 beginnings.</p>
+      <p>Measuring ten times better buys about 2.4 more units of time. Measuring a thousand times better buys about seven, not a thousand times more. This is also why weather services run many forecasts that begin slightly apart, and count in how many of them it rains. The band at the foot of the video is that same chart, with a line for each atmosphere.</p>
 
       <h2>The butterfly plays the music</h2>
-      <p>I had “Dearly Beloved”, from Kingdom Hearts, in mind, and wrote a theme of sixteen notes of its own. One of the atmospheres plays it: each turn around the wing gives the next note, at the moment it happens. While they stay together the theme is whole. When they part, the melody begins to improvise.</p>
+      <p>I had “Dearly Beloved”, from Kingdom Hearts, in mind: a piano that is calm and a little sad. The first soundtrack was not that. It let twenty atmospheres play a note at every turn: faithful, and scattered. Four more versions came that same evening, and <a href="../hard-parts/#chaos-is-not-music">what they taught me</a> is that chaos needs very few rules to sound like music, but it needs them.</p>
+      <p>In the end it has a theme of sixteen notes of its own. One of the atmospheres plays it: each turn around the wing gives the next note, at the moment it happens. While they stay together the theme is whole. When they part, the melody begins to improvise, and at the very end the first phrase comes back, slower with each note.</p>
+
+      <h2>Taking words away, and putting some back</h2>
+      <p>The next day was about the page around it. I removed almost every explanation: the subtitle, the hints, the names under the controls. It looked cleaner, and part of it could no longer be understood. A quarter of an hour later the ones that carried meaning were back, and the rest stayed out. Then the counters of rain and sun began to light up with each note, on the wing where it is played.</p>
 
       <h2>Drawn without a graphics card</h2>
-      <p>The video is computed on the processor alone. Each atmosphere is drawn as 400 points that follow the same path a little later than the one in front, 1.2 million in all, and what is seen is how many of them fall in each place. The version for the browser draws the same thing with the graphics card, live.</p>
+      <p>The video is computed on the processor alone. Each atmosphere is drawn as 400 points that follow the same path a little later than the one in front, 1.2 million in all, and what is seen is how many of them fall in each place. Because the trail exists in space and is not painted on the screen, the camera can move without smearing it.</p>
+      <p>The version for the browser draws the same thing with the graphics card, live. On a phone it cheats in one place, where nobody can tell: while all the atmospheres are together it only draws 64 of them, because they look the same as all of them.</p>
+
+      <h2>Was it true?</h2>
+      <p>It looked like the butterfly effect, but looking like it is easy. On December 6, almost a month later, I measured it. The speed at which the atmospheres part has a name, the Lyapunov exponent. I got 0.907; the accepted value is 0.906. And the staircase follows a straight line, from differences of a trillionth to a tenth.</p>
+      <div class="shots"><img src="img/law.webp" width="1240" height="473" loading="lazy" alt="Two charts: the time the atmospheres stay together against how close they started, and how fast they part."></div>
+      <p>Now there are tests for all of it: that the two wings are mirror images, that the method gets closer to the truth when its steps get smaller, and also that the music is in tune. They run with every change. The butterfly does not need them to be beautiful. They are there so that it is also true.</p>
     </article>
 
     <footer class="site">

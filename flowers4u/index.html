@@ -26,11 +26,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="../style.css?v=4">
-  <link rel="stylesheet" href="../pieces.css?v=39">
+  <link rel="stylesheet" href="../pieces.css?v=41">
   <script src="/ident/light.js?v=11" defer></script>
   <script src="/ident/pond.js?v=10" defer></script>
-  <script src="/ident/voxel.js?v=39" defer></script>
-  <script src="piece.js?v=39" defer></script>
+  <script src="/ident/voxel.js?v=41" defer></script>
+  <script src="../bed.js?v=41" defer></script>
   <style>
     .garden { background: none; } .garden canvas:active { cursor: grabbing !important; }
   </style>
@@ -58,16 +58,46 @@
 
       <p>flowers4u is the project I care about most. You choose a song, write a dedication and pick the flowers, and the other person receives a garden made of blocks, with a cottage, a river and whichever cats and dogs you put in it. In the middle there is a bed of flowers, and that bed is the way to the song.</p>
 
-      <h2>Flowers as dark squares</h2>
-      <p>A QR code is a grid of dark and light squares. In the garden every dark square is one flower. From the side they have different heights and move with the wind; from above only the heads are left, and each head fills its square. The bed above is a real code: it opens the site of flowers4u.</p>
-      <p>That last part decided how the flowers are built. A real daisy leaves gaps between its petals, and a phone reads those gaps as noise. So each of the nine species has wide petals at the bottom that close the corners, and colours dark enough to stand out from the ground, whatever the garden looks like.</p>
+      <h2>Before the first flower</h2>
+      <p>The first file of the project is from September 5, and it is not code. It is a page that says what it should be: a song, a dedication, a link, and an object that turns into a QR code when it is seen from above. It already spoke of a bouquet, and in the next line it admitted that nobody had shown it could be done.</p>
+      <p>Two days later there was a pink cube, turning. It had nothing to do with flowers, but it had what everything after it would need: a scene, a camera, and soon a button to look from above. On September 13 the cube became a code. Black blocks on a white base, one for each dark square, some twice as tall as others so that it was more than a drawing lying on the floor.</p>
+      <div class="shots two"><img src="img/cube.webp" width="800" height="600" loading="lazy" alt="The first version: a pink cube on a page called flowers4u."><img src="img/blocks.webp" width="800" height="600" loading="lazy" alt="A week later: a QR code made of black blocks."></div>
 
-      <h2>A gift that only two people can read</h2>
-      <p>The dedication is encrypted in the browser before anything is sent. The key travels in the part of the link after the <code>#</code>, which browsers never send to a server, so the store that keeps the gifts cannot open them. If that store does not answer, the editor hands out a longer link that carries the whole gift inside.</p>
-      <p>The site itself is a set of files on AWS. Only the short links run code, on a small Cloudflare Worker, so there is no server to look after.</p>
+      <h2>From blocks to petals</h2>
+      <p>Then the blocks had to become flowers, and they did not want to. I made them narrower at the bottom. I turned them into heads on stems. I gave one of them four round petals, and the petals disappeared behind the very piece that held them.</p>
+      <p>What worked was to stop fighting the square. If the code is made of squares, a flower could be made of blocks too, with petals that climb in steps. On September 15 there was one: a green stem, one leaf and three pink layers. That same day it became a whole field with colours, on an island of grass, and beside it sat the first two cats, one orange and one grey, who took turns to sit, walk, lie down and wash their faces.</p>
+      <div class="shots two"><img src="img/field.webp" width="800" height="600" loading="lazy" alt="The first field of flowers made of blocks, on a small island with two cats."><img src="img/meadow.webp" width="800" height="600" loading="lazy" alt="One day later: a meadow with a cottage in place of the island."></div>
+
+      <h2>Flowers as dark squares</h2>
+      <p>A QR code is a grid of dark and light squares. In the garden every dark square is one flower. From the side they have different heights and move with the wind; from above only the heads are left, and each head fills its square. The bed at the top of this page is a real code: it opens the site of flowers4u.</p>
+      <p>That last part decided how the flowers are built. A real daisy leaves gaps between its petals, and a phone reads those gaps as noise. So each of the nine species has wide petals at the bottom that close the corners, and colours dark enough to stand out from the ground, whatever the garden looks like. Even the butterflies know: when the camera goes up, they leave the flowers and fly outside until it comes down.</p>
+
+      <h2>A place around them</h2>
+      <p>On September 16 the island was gone and the field lay in a meadow. By the end of that day the meadow had a cottage, a line of washing, mountains, and a river with a bridge. Until then the gift was the flowers. From that day it was the place where they grow.</p>
+      <p>It kept growing for a month and a half. A tree that holds memories on its ribbons and a mailbox with a real letter in it, on September 18. Night and fireflies on the 26th. In October a clock that takes the garden from day to night, a lagoon, a forest, a waterfall that comes out of a cave, and a ring of mountains. On October 30, people, by the cottage, the pond and the lagoon.</p>
+      <div class="shots two"><img src="img/river.webp" width="800" height="600" loading="lazy" alt="The garden with mountains, a river and a bridge."><img src="img/today.webp" width="800" height="600" loading="lazy" alt="The bed of flowers from above, a month later: a QR code with a brick border, paths and beds around it."></div>
 
       <h2>Gardens nobody has seen</h2>
-      <p>Each garden is generated, so I cannot look at all of them. A set of checks builds 69 gardens and walks through them without a browser: that the cottage connects with the dock, that the river has no gaps, that the bridge stands on dry land. When one fails, it says which garden it was, and I can open that one.</p>
+      <p>Each garden is generated from a number, so no two gifts are alike, and I cannot look at all of them. A set of checks builds 69 gardens and walks through them without a browser: that the cottage connects with the dock, that the river has no gaps, that the bridge stands on dry land. When one fails, it says which garden it was, and I can open that one. Some of the gardens it checks are broken on purpose, to know that it would notice.</p>
+
+      <h2>From a form to a walk</h2>
+      <p>The first version you could send was a form: a field for the song, another for the words, a button. It did the job, and nothing about it told you that you were making a present.</p>
+      <p>On September 18 it became a walk with five stops: the song, the flowers, your words, the memories, and their world. The camera goes to the place each one is about, so you write the letter in front of its mailbox and the ribbons in front of their tree. On October 12 the first page turned into a note written by hand beside a record in an envelope.</p>
+      <p>Not everything stayed. A magnet and a claw that picked up flowers were gone the same day they arrived. A spool and a pair of scissors for the ribbons went too, and so did the first screen that said the garden was being prepared.</p>
+      <div class="shots two"><img src="img/form.webp" width="800" height="600" loading="lazy" alt="The first editor: a form with a field for the song and another for the dedication."><img src="img/note.webp" width="800" height="600" loading="lazy" alt="The first page a month later: a handwritten note and a record in an envelope."></div>
+
+      <h2>A gift that only two people can read</h2>
+      <p>The dedication is encrypted in the browser before anything is sent. The key travels in the part of the link after the <code>#</code>, which browsers never send to a server, so the store that keeps the gifts cannot open them.</p>
+      <p>At first there was no store at all: the link carried the whole gift inside. It could reach 700 characters, and messaging apps gave up and showed it as plain text. On November 16 the short links came. If their store does not answer, the editor still hands out the long one, so a present does not depend on a server being awake.</p>
+      <p>The site itself is a set of files on AWS. Only the short links run code, on a small Cloudflare Worker, so there is no server to look after.</p>
+
+      <h2>Three days with a phone in my hand</h2>
+      <p>A garden with so much in it was smooth on my computer and heavy on a phone, and a link sent in a message is opened on a phone. Between November 14 and 16 there are 46 commits, most of them about that. The wind moved to the graphics card. The garden learned to rest while something covers it, and to stop its own time while something else on the page is moving, so that nothing jumps when it comes back.</p>
+      <p>Two of those stories are in <a href="../hard-parts/">The hard parts</a>: <a href="../hard-parts/#a-stutter-i-could-not-see">a stutter that never happened on my desk</a>, and <a href="../hard-parts/#the-flicker-that-hid">a flicker that went away every time I measured it</a>.</p>
+
+      <h2>247 commits later</h2>
+      <p>Fifteen weeks went from the pink cube to the garden of today. Only 29 of the 247 commits changed the first page; <a href="../lookback/">Lookback</a>, another project of mine, can play them back. The rest is inside, where you only find it by walking.</p>
+      <p>The most recent ones are small. The cats and dogs can have a name. There are more hairstyles, and more colours for a shirt. The last one fixes somebody who reads in the garden: the book was facing the camera instead of the reader, and its pages turned backwards. Few people will ever look that closely. It is still the kind of thing this project is made of.</p>
     </article>
 
     <footer class="site">
