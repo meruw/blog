@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Notes by meruw</title>
+    <link>https://meruw.dev/blog/</link>
+    <atom:link href="https://meruw.dev/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>How the things I make work, and what was hard about them.</description>
+    <language>en</language>
+    <item>
+      <title>The hard parts</title>
+      <link>https://meruw.dev/blog/hard-parts/</link>
+      <guid>https://meruw.dev/blog/hard-parts/</guid>
+      <pubDate>Mon, 28 Dec 2026 18:00:00 +0000</pubDate>
+      <description>Eleven problems from the things I make, each on the day it was solved.</description>
+    </item>
+    <item>
+      <title>CATsoup Publisher: sending a video once</title>
+      <link>https://meruw.dev/blog/catsoup-publisher/</link>
+      <guid>https://meruw.dev/blog/catsoup-publisher/</guid>
+      <pubDate>Mon, 28 Dec 2026 18:00:00 +0000</pubDate>
+      <description>A desktop tool that sends the videos of an animation channel to four platforms, and what it does when nobody can say whether one arrived.</description>
+    </item>
+    <item>
+      <title>Lookback: what an app looked like at every commit</title>
+      <link>https://meruw.dev/blog/lookback/</link>
+      <guid>https://meruw.dev/blog/lookback/</guid>
+      <pubDate>Sun, 27 Dec 2026 18:00:00 +0000</pubDate>
+      <description>How it takes the same picture twice, how it tells an insertion from a change, and what it costs to run.</description>
+    </item>
+    <item>
+      <title>Oniria: how a song becomes a walk</title>
+      <link>https://meruw.dev/blog/oniria/</link>
+      <guid>https://meruw.dev/blog/oniria/</guid>
+      <pubDate>Sun, 27 Dec 2026 18:00:00 +0000</pubDate>
+      <description>A rhythm game that listens to any song and lays a path for a cat out of it.</description>
+    </item>
+    <item>
+      <title>Butterfly Effect: what more precision buys</title>
+      <link>https://meruw.dev/blog/butterfly-effect/</link>
+      <guid>https://meruw.dev/blog/butterfly-effect/</guid>
+      <pubDate>Sun, 27 Dec 2026 18:00:00 +0000</pubDate>
+      <description>Thousands of atmospheres that start almost together, and how long they stay that way.</description>
+    </item>
+    <item>
+      <title>flowers4u: a garden that is also a code</title>
+      <link>https://meruw.dev/blog/flowers4u/</link>
+      <guid>https://meruw.dev/blog/flowers4u/</guid>
+      <pubDate>Sun, 27 Dec 2026 18:00:00 +0000</pubDate>
+      <description>A song and a few words, sent inside a garden whose flowers, seen from above, open the song.</description>
+    </item>
+    <item>
+      <title>Cadete Mente: a journal for how pupils feel</title>
+      <link>https://meruw.dev/blog/cadete-mente/</link>
+      <guid>https://meruw.dev/blog/cadete-mente/</guid>
+      <pubDate>Sun, 27 Dec 2026 18:00:00 +0000</pubDate>
+      <description>An Android app for a public primary school, used by its teachers and its psychology department.</description>
+    </item>
+    <item>
+      <title>An all-Claude forecasting bot for Metaculus FutureEval</title>
+      <link>https://meruw.dev/blog/all-claude-forecasting-bot/</link>
+      <guid>https://meruw.dev/blog/all-claude-forecasting-bot/</guid>
+      <pubDate>Mon, 30 Nov 2026 18:00:00 +0000</pubDate>
+      <description>Architecture, measured cost per forecast, six failure modes found in production, and the first scored results.</description>
+    </item>
+  </channel>
+</rss>
