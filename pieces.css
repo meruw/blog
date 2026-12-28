@@ -4,7 +4,8 @@
 :root[data-theme="dark"] { color-scheme: dark; --paper: #12131a; --ink: #ecebf2; --ink-2: #c4c3cf; --muted: #9a99a8; --rule: #34353f; --hair: #22232b; --link: #8fb4ff; --bar: #6f9ee6; --bed: #1a1c28; --plum: #b592d2; }
 body { overflow-x: hidden; } code { background: var(--bed); }
 header.site { align-items: center; border: 0; padding: 0; } header.site .mark { line-height: 0; } header.site .mark svg { width: 39px; height: 30px; } header.site nav { display: flex; align-items: center; gap: 1.25rem; } header.site nav a { margin: 0; }
-.light { all: unset; cursor: pointer; width: 15px; height: 15px; color: var(--ink-2); display: block; } .light:hover { color: var(--link); } .light:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; } .light svg { display: block; width: 100%; }
+.light { appearance: none; border: 0; background: none; padding: .5rem 0; margin: -.5rem 0 -.5rem 0; line-height: 0; cursor: pointer; } .light canvas { display: block; width: 48px; height: 22px; image-rendering: pixelated; }
+.light:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .note h1 { font: 400 clamp(2.4rem, 7vw, 3.5rem)/1.02 var(--serif); letter-spacing: -.035em; margin-bottom: 1rem; text-wrap: balance; } .note .dek { font-style: normal; font-size: 1.2rem; line-height: 1.5; text-wrap: pretty; } .note h2 { font-weight: 400; font-size: 1.65rem; letter-spacing: -.02em; }
 .facts { font: .84rem/1.6 var(--sans); color: var(--muted); margin: 0 0 1rem; }
 /* the piece is wider than the text */
